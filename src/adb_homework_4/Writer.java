@@ -107,20 +107,39 @@ public class Writer extends Transaction  {
 	}
 
 	void update_repeatable_read() {
-		for(int tid : ids_to_update) {
-			checkAbort();
-			table.getWriteLock(tid, this);
-			double new_value = table.rand.nextDouble()*table.maxValue;//some hopefully different value
-			beforeImages.add(table.update(tid,task,new_value));
+		if(table.lockingStrategy == LockingTable.LockingStrategy.TYPICAL) {
+			for (int tid : ids_to_update) {
+				checkAbort();
+				table.getWriteLock(tid, this);
+				double new_value = table.rand.nextDouble() * table.maxValue;//some hopefully different value
+				beforeImages.add(table.update(tid, task, new_value));
+			}
+		}
+		else if(table.lockingStrategy == LockingTable.LockingStrategy.ATOMIC_LOCKING) {
+			table.getWriteLocks(ids_to_update, this);
+			for (int tid : ids_to_update) {
+				checkAbort();
+				double new_value = table.rand.nextDouble() * table.maxValue;//some hopefully different value
+				beforeImages.add(table.update(tid, task, new_value));
+			}
 		}
 	}
 
 	void update_read_commited() {
-		for(int tid : ids_to_update) {
-			checkAbort();
-			table.getWriteLock(tid, this);
-			double new_value = table.rand.nextDouble()*table.maxValue;//some hopefully different value
-			beforeImages.add(table.update(tid,task,new_value));
+		if(table.lockingStrategy == LockingTable.LockingStrategy.TYPICAL) {
+			for(int tid : ids_to_update) {
+				checkAbort();
+				table.getWriteLock(tid, this);
+				double new_value = table.rand.nextDouble()*table.maxValue;//some hopefully different value
+				beforeImages.add(table.update(tid,task,new_value));
+			}
+		} else if(table.lockingStrategy == LockingTable.LockingStrategy.ATOMIC_LOCKING) {
+			table.getWriteLocks(ids_to_update, this);
+			for(int tid : ids_to_update) {
+				checkAbort();
+				double new_value = table.rand.nextDouble()*table.maxValue;//some hopefully different value
+				beforeImages.add(table.update(tid,task,new_value));
+			}
 		}
 	}
 

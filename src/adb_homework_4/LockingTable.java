@@ -85,6 +85,14 @@ public class LockingTable {
 	final int isolationLevel;
 	final DeadlockPolicy deadlockPolicy;
 	public enum DeadlockPolicy { NONE, WOUND_WAIT, YOUNGEST_WINS }
+	final LockingStrategy lockingStrategy;
+	public  enum LockingStrategy { TYPICAL, ATOMIC_LOCKING }
+	final RetryStrategy retryStrategy;
+	public enum RetryStrategy { FIXED_DELAY, EXPONENTIAL_BACKOFF }
+	private static final long DEFAULT_RETRY_DELAY_MILLIS = 10;
+	private static final long DEFAULT_MAX_RETRY_DELAY_MILLIS = 1000;
+	private final long initialRetryDelayMillis;
+	private final long maxRetryDelayMillis;
 	static final String[] LOCK_LEVEL_NAMES = {"READ_UN_COMMITED", "READ_COMMITED", "REPEATABLE_READ", "SERIAL"};
 	//static final long ADDTIONAL_QUERY_COST = 1;//For Thread.sleep()
 	
@@ -104,7 +112,12 @@ public class LockingTable {
 	}
 
 	public LockingTable(final int isolation_level, DeadlockPolicy deadlockPolicy){
-		this(isolation_level, deadlockPolicy, 50000);
+		this(isolation_level, deadlockPolicy, LockingStrategy.TYPICAL, RetryStrategy.FIXED_DELAY);
+	}
+
+	public LockingTable(final int isolation_level, DeadlockPolicy deadlockPolicy,
+			LockingStrategy lockingStrategy, RetryStrategy retryStrategy) {
+		this(isolation_level, deadlockPolicy, lockingStrategy, retryStrategy, 50000);
 	}
 
 	@SuppressWarnings("unchecked")
@@ -114,18 +127,43 @@ public class LockingTable {
 
 	@SuppressWarnings("unchecked")
 	LockingTable(final int isolation_level, DeadlockPolicy deadlockPolicy, int tupleCount) {
+		this(isolation_level, deadlockPolicy, LockingStrategy.TYPICAL,
+				RetryStrategy.FIXED_DELAY, tupleCount);
+	}
+
+	@SuppressWarnings("unchecked")
+	LockingTable(final int isolation_level, DeadlockPolicy deadlockPolicy,
+			LockingStrategy lockingStrategy, RetryStrategy retryStrategy, int tupleCount) {
+		this(isolation_level, deadlockPolicy, lockingStrategy, retryStrategy, tupleCount,
+				DEFAULT_RETRY_DELAY_MILLIS, DEFAULT_MAX_RETRY_DELAY_MILLIS);
+	}
+
+	@SuppressWarnings("unchecked")
+	LockingTable(final int isolation_level, DeadlockPolicy deadlockPolicy,
+			LockingStrategy lockingStrategy, RetryStrategy retryStrategy, int tupleCount,
+			long initialRetryDelayMillis, long maxRetryDelayMillis) {
 		if (isolation_level < READ_UN_COMMITED || isolation_level >= LOCK_LEVEL_NAMES.length) {
 			throw new IllegalArgumentException("Unknown isolation level: " + isolation_level);
 		}
 		if (deadlockPolicy == null) {
 			throw new IllegalArgumentException("Deadlock policy is required");
 		}
+		if (lockingStrategy == null || retryStrategy == null) {
+			throw new IllegalArgumentException("Locking and retry strategies are required");
+		}
 		if (tupleCount <= 0) {
 			throw new IllegalArgumentException("Tuple count must be positive");
+		}
+		if (initialRetryDelayMillis <= 0 || maxRetryDelayMillis < initialRetryDelayMillis) {
+			throw new IllegalArgumentException("Retry delays must be positive and max delay must be at least the initial delay");
 		}
 		numTuples = tupleCount;
 		this.isolationLevel = isolation_level;
 		this.deadlockPolicy = deadlockPolicy;
+		this.lockingStrategy = lockingStrategy;
+		this.retryStrategy = retryStrategy;
+		this.initialRetryDelayMillis = initialRetryDelayMillis;
+		this.maxRetryDelayMillis = maxRetryDelayMillis;
 		this.tasksFinished = new AtomicInteger(0);
 		this.myWriter = new Writer[numTasks];
 
@@ -203,11 +241,13 @@ public class LockingTable {
 		isolation_level = REPEATABLE_READ;
 		//isolation_level = READ_COMMITED;
 		// isolation_level = READ_UN_COMMITED;
-		DeadlockPolicy deadlock_policy = DeadlockPolicy.YOUNGEST_WINS;
+		DeadlockPolicy deadlock_policy = DeadlockPolicy.NONE;
+		LockingStrategy locking_strategy = LockingStrategy.ATOMIC_LOCKING;
+		RetryStrategy retry_strategy = RetryStrategy.FIXED_DELAY;
 		LockingTable.numTasks = 10;// On my machine 10 tasks is enough plenty of deadlocks for REPEATABLE_READ isolation level. XXX-set it before creating LockingTable
 		
 		//Create DB
-		LockingTable b = new LockingTable(isolation_level, deadlock_policy);
+		LockingTable b = new LockingTable(isolation_level, deadlock_policy, locking_strategy, retry_strategy);
 
 		//Parameters relevant for experimentation
 		//b.runReader = false;//set it to true if you want only writers to start.
@@ -310,6 +350,62 @@ public class LockingTable {
 				waitForLock(t, tid, "write");
 			}
 		}
+	}
+
+	public void getWriteLocks(final int[] tids, Transaction t) {
+		int retryAttempt = 0;
+		while (true) {
+			int blockedTid = -1;
+			synchronized (lockMonitor) {
+				t.checkAbort();
+				ArrayList<Integer> acquired = new ArrayList<Integer>(tids.length);
+				for (int tid : tids) {
+					if (!rowLocks[tid].tryAcquire(numTasks)) {
+						blockedTid = tid;
+						break;
+					}
+					acquired.add(tid);
+				}
+				if (blockedTid == -1) {
+					for (int tid : acquired) {
+						writeLockOwners[tid] = t;
+						t.writeLockGranted(tid);
+					}
+					return;
+				}
+				for (int tid : acquired) {
+					rowLocks[tid].release(numTasks);
+				}
+				lockMonitor.notifyAll();
+				abortConflictingTransactions(t, blockedTid);
+			}
+			waitBeforeRetry(t, retryAttempt++);
+		}
+	}
+
+	private void waitBeforeRetry(Transaction transaction, int retryAttempt) {
+		transaction.checkAbort();
+		try {
+			Thread.sleep(retryDelayMillis(retryAttempt));
+		} catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+			throw new Transaction.TransactionAbortedException();
+		}
+		transaction.checkAbort();
+	}
+
+	private long retryDelayMillis(int retryAttempt) {
+		if (retryStrategy == RetryStrategy.FIXED_DELAY) {
+			return initialRetryDelayMillis;
+		}
+		long delay = initialRetryDelayMillis;
+		for (int i = 0; i < retryAttempt && delay < maxRetryDelayMillis; i++) {
+			if (delay > maxRetryDelayMillis / 2) {
+				return maxRetryDelayMillis;
+			}
+			delay *= 2;
+		}
+		return Math.min(delay, maxRetryDelayMillis);
 	}
 
 	private void abortConflictingTransactions(Transaction requester, int tid) {
