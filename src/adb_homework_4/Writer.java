@@ -50,7 +50,7 @@ public class Writer extends Transaction  {
 		this.ids_to_update = new int[LockingTable.numQueriesPerTask];
 		getTuplesForUpdate();
 	}
-	
+
 	/**
 	 * (1) The id's must not be ordered. 
 	 * (2) The id's must not contain duplicates. Otherwise, we will lock the table multiple times.
@@ -74,21 +74,33 @@ public class Writer extends Transaction  {
 
 	@Override
 	public void run() {
-		if(table.isolationLevel == LockingTable.USE_TABLE_LOCKS) {
-			table.getTableLock();		// (1) Exclusively lock the table
-			update();					// (2) Do the work
-			comitted.set(true);			// Needs to done before the locks are released
-			table.releaseTableLock();	// (3) Release the exclusive lock
-		}else if(table.isolationLevel == LockingTable.REPEATABLE_READ) {
-			update_repeatable_read();
-		}else if(table.isolationLevel == LockingTable.READ_COMMITED) {
-			update_read_commited();
-		}else if(table.isolationLevel == LockingTable.READ_UN_COMMITED) {
-			update();
-			comitted.set(true);
-		}else{
-			System.err.println("ISOLATION_LEVEL="+table.isolationLevel+" currently not supported.");
-			return;
+		while (true) {
+			begin_of_transaction();
+			beforeImages.clear();
+			try {
+				if(table.isolationLevel == LockingTable.USE_TABLE_LOCKS) {
+					table.getTableLock();
+					update();
+					comitted.set(true);
+					table.releaseTableLock();
+				}else if(table.isolationLevel == LockingTable.REPEATABLE_READ) {
+					update_repeatable_read();
+					commitAndReleaseLocks();
+				}else if(table.isolationLevel == LockingTable.READ_COMMITED) {
+					update_read_commited();
+					commitAndReleaseLocks();
+				}else if(table.isolationLevel == LockingTable.READ_UN_COMMITED) {
+					update();
+					comitted.set(true);
+				}else{
+					throw new IllegalStateException("Unsupported isolation level " + table.isolationLevel);
+				}
+				break;
+			} catch (TransactionAbortedException aborted) {
+				comitted.set(false);
+				rollback();
+				markRolledBack();
+			}
 		}
 		
 		System.out.println("Done task "+task+". I am finisher number "+table.tasksFinished.incrementAndGet());
@@ -96,26 +108,29 @@ public class Writer extends Transaction  {
 
 	void update_repeatable_read() {
 		for(int tid : ids_to_update) {
+			checkAbort();
 			table.getWriteLock(tid, this);
 			double new_value = table.rand.nextDouble()*table.maxValue;//some hopefully different value
-			table.update(tid,task,new_value);
-		}
-		comitted.set(true);	// Needs to done before the locks are released
-		for(int tid : ids_to_update) {
-			table.releaseWriteLock(tid);
+			beforeImages.add(table.update(tid,task,new_value));
 		}
 	}
 
 	void update_read_commited() {
 		for(int tid : ids_to_update) {
+			checkAbort();
 			table.getWriteLock(tid, this);
 			double new_value = table.rand.nextDouble()*table.maxValue;//some hopefully different value
-			table.update(tid,task,new_value);
+			beforeImages.add(table.update(tid,task,new_value));
 		}
-		comitted.set(true);	// Needs to done before first lock is released
-		for(int tid : ids_to_update) {
-			table.releaseWriteLock(tid);
-		}
+	}
+
+	private void commitAndReleaseLocks() {
+		table.commitAndReleaseLocks(this, new Runnable() {
+			@Override
+			public void run() {
+				comitted.set(true);
+			}
+		});
 	}
 	
 	/**
@@ -134,18 +149,19 @@ public class Writer extends Transaction  {
 
 	@Override
 	public boolean rollback() {
-		for(int i=0;i<this.myWriteLocks.size();i++) {
-			//XXX assumes that index i belongs to the same tuple
-			int tid = this.myWriteLocks.get(i);
-			double[] beforeImage = this.beforeImages.get(i);
-			this.table.restoreOldTupleValues(beforeImage, tid);//order is important
-			this.table.releaseWriteLock(tid);
+		if (beforeImages.size() != myWriteLocks.size()) {
+			throw new IllegalStateException("Every held write lock must have a matching before-image");
 		}
-		if(!this.myReadLocks.isEmpty()) {
-			for(int tid : myReadLocks) {
-				this.table.releaseReadLock(tid);
-			}
+		for (int i = myWriteLocks.size() - 1; i >= 0; i--) {
+			table.restoreOldTupleValues(beforeImages.get(i), myWriteLocks.get(i));
 		}
+		for (int tid : new ArrayList<Integer>(myWriteLocks)) {
+			table.releaseWriteLock(tid, this);
+		}
+		for (int tid : new ArrayList<Integer>(myReadLocks)) {
+			table.releaseReadLock(tid, this);
+		}
+		beforeImages.clear();
 		return true;
 	}
 }

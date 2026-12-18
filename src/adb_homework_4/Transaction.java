@@ -1,6 +1,8 @@
 package adb_homework_4;
 
+import java.io.Serial;
 import java.util.ArrayList;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
@@ -11,6 +13,10 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *
  */
 public abstract class  Transaction implements Runnable{
+	static final AtomicLong NEXT_ID = new AtomicLong(0);
+	private TxTimestamp timestamp;
+	private boolean retrying;
+
 	/**
 	 * In this list you should manage all the read locks the transaction currently holds.
 	 */
@@ -23,14 +29,64 @@ public abstract class  Transaction implements Runnable{
 	 * true should indicate that the transaction was rolled back and thus needs t be started again.
 	 */
 	AtomicBoolean isRolledBack = new AtomicBoolean(false);
+	private final AtomicBoolean abortRequested = new AtomicBoolean(false);
 
 	public boolean begin_of_transaction() {
-		//clear just in case there are locks remaining from last execution attemp
+		if (!retrying) {
+			timestamp = new TxTimestamp(System.currentTimeMillis(), NEXT_ID.getAndIncrement());
+		}
+		retrying = false;
 		myReadLocks.clear();
 		myWriteLocks.clear();
+		isRolledBack.set(false);
+		abortRequested.set(false);
 		return true;
 	}
-	
+
+	public TxTimestamp timestamp() {
+		return timestamp;
+	}
+
+	boolean requestAbort() {
+		return abortRequested.compareAndSet(false, true);
+	}
+
+	boolean isAbortRequested() {
+		return abortRequested.get();
+	}
+
+	void checkAbort() {
+		if (abortRequested.get()) {
+			throw new TransactionAbortedException();
+		}
+	}
+
+	void markRolledBack() {
+		isRolledBack.set(true);
+		retrying = true;
+	}
+
+	void readLockReleased(int id) {
+		myReadLocks.remove(Integer.valueOf(id));
+	}
+
+	void writeLockReleased(int id) {
+		myWriteLocks.remove(Integer.valueOf(id));
+	}
+
+	static final class TransactionAbortedException extends RuntimeException {
+		@Serial
+        private static final long serialVersionUID = 1L;
+	}
+
+	public record TxTimestamp(long millis, long seq) implements Comparable<TxTimestamp> {
+		@Override
+		public int compareTo(TxTimestamp other) {
+			int cmp = Long.compare(this.millis, other.millis);
+			return (cmp != 0) ? cmp : Long.compare(this.seq, other.seq);
+		}
+	}
+
 	public ArrayList<Integer> myReadLocks() {
 		return this.myReadLocks;
 	}
