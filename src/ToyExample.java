@@ -30,7 +30,7 @@ public class ToyExample {
 		executor.execute(t_1);
 		executor.execute(t_2);
 		executor.shutdown();//Terminate if all tasks done
-		
+
 		int counter = 0;
 		while(!executor.isTerminated()) {//Wait until all tasks terminated
 			try {
