@@ -1,0 +1,52 @@
+Creating Table with isolation level REPEATABLE_READ with 5000000 tuples
+Creating DB [DONE]
+Starting Task 0 updating [2414930, 1387692, 55520, ... 
+Starting Task 1 updating [3256609, 3241758, 1598325, ... 
+Starting Task 2 updating [3012157, 2500520, 895108, ... 
+Starting Task 3 updating [4254626, 817771, 1713231, ... 
+Starting Task 4 updating [1876993, 3790831, 4722080, ... 
+Starting Task 5 updating [221526, 2718089, 4434407, ... 
+Starting Task 6 updating [50327, 3859628, 3540350, ... 
+Starting Task 7 updating [1757900, 2352841, 2119111, ... 
+Starting Task 8 updating [1850490, 1242981, 1343989, ... 
+Starting Task 9 updating [948217, 298486, 2916392, ... 
+adb_homework_4.Reader@5097e0e8 Waiting for read lock of tuple 221526 Deadlock?
+Task 6 updating [50327, 3859628, 3540350, ...  Waiting for write lock of tuple 50327 Deadlock?
+Task 0 updating [2414930, 1387692, 55520, ...  Waiting for write lock of tuple 55520 Deadlock?
+Task 1 updating [3256609, 3241758, 1598325, ...  Waiting for write lock of tuple 176980 Deadlock?
+Task 3 updating [4254626, 817771, 1713231, ...  Waiting for write lock of tuple 151911 Deadlock?
+Task 7 updating [1757900, 2352841, 2119111, ...  Waiting for write lock of tuple 111217 Deadlock?
+Task 8 updating [1850490, 1242981, 1343989, ...  Waiting for write lock of tuple 83223 Deadlock?
+Task 5 updating [221526, 2718089, 4434407, ...  Waiting for write lock of tuple 207555 Deadlock?
+Task 4 updating [1876993, 3790831, 4722080, ...  Waiting for write lock of tuple 2737 Deadlock?
+Task 2 updating [3012157, 2500520, 895108, ...  Waiting for write lock of tuple 156711 Deadlock?
+Task 6 updating [50327, 3859628, 3540350, ...  Waiting for write lock of tuple 50327 Deadlock?
+adb_homework_4.Reader@5097e0e8 Waiting for read lock of tuple 221526 Deadlock?
+Task 0 updating [2414930, 1387692, 55520, ...  Waiting for write lock of tuple 55520 Deadlock?
+Task 1 updating [3256609, 3241758, 1598325, ...  Waiting for write lock of tuple 176980 Deadlock?
+Task 3 updating [4254626, 817771, 1713231, ...  Waiting for write lock of tuple 151911 Deadlock?
+Task 7 updating [1757900, 2352841, 2119111, ...  Waiting for write lock of tuple 111217 Deadlock?
+Task 8 updating [1850490, 1242981, 1343989, ...  Waiting for write lock of tuple 83223 Deadlock?
+Task 5 updating [221526, 2718089, 4434407, ...  Waiting for write lock of tuple 207555 Deadlock?
+Task 4 updating [1876993, 3790831, 4722080, ...  Waiting for write lock of tuple 2737 Deadlock?
+Task 2 updating [3012157, 2500520, 895108, ...  Waiting for write lock of tuple 156711 Deadlock?
+Task 6 updating [50327, 3859628, 3540350, ...  Waiting for write lock of tuple 50327 Deadlock?
+adb_homework_4.Reader@5097e0e8 Waiting for read lock of tuple 221526 Deadlock?
+Task 0 updating [2414930, 1387692, 55520, ...  Waiting for write lock of tuple 55520 Deadlock?
+Task 1 updating [3256609, 3241758, 1598325, ...  Waiting for write lock of tuple 176980 Deadlock?
+Task 3 updating [4254626, 817771, 1713231, ...  Waiting for write lock of tuple 151911 Deadlock?
+Task 7 updating [1757900, 2352841, 2119111, ...  Waiting for write lock of tuple 111217 Deadlock?
+Task 8 updating [1850490, 1242981, 1343989, ...  Waiting for write lock of tuple 83223 Deadlock?
+Task 5 updating [221526, 2718089, 4434407, ...  Waiting for write lock of tuple 207555 Deadlock?
+Task 4 updating [1876993, 3790831, 4722080, ...  Waiting for write lock of tuple 2737 Deadlock?
+Task 2 updating [3012157, 2500520, 895108, ...  Waiting for write lock of tuple 156711 Deadlock?
+adb_homework_4.Reader@5097e0e8 Waiting for read lock of tuple 221526 Deadlock?
+Task 6 updating [50327, 3859628, 3540350, ...  Waiting for write lock of tuple 50327 Deadlock?
+Task 0 updating [2414930, 1387692, 55520, ...  Waiting for write lock of tuple 55520 Deadlock?
+Task 1 updating [3256609, 3241758, 1598325, ...  Waiting for write lock of tuple 176980 Deadlock?
+Task 3 updating [4254626, 817771, 1713231, ...  Waiting for write lock of tuple 151911 Deadlock?
+Task 7 updating [1757900, 2352841, 2119111, ...  Waiting for write lock of tuple 111217 Deadlock?
+Task 8 updating [1850490, 1242981, 1343989, ...  Waiting for write lock of tuple 83223 Deadlock?
+Task 5 updating [221526, 2718089, 4434407, ...  Waiting for write lock of tuple 207555 Deadlock?
+Task 4 updating [1876993, 3790831, 4722080, ...  Waiting for write lock of tuple 2737 Deadlock?
+Task 2 updating [3012157, 2500520, 895108, ...  Waiting for write lock of tuple 156711 Deadlock?

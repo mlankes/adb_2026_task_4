@@ -1,0 +1,461 @@
+00:00:00.349227 Creating Table with isolation level READ_UN_COMMITED with 5000000 tuples
+00:00:00.541834 Creating DB [DONE]
+00:00:00.546358 Starting Task 0 updating [2414930, 1387692, 55520, ... 
+00:00:00.546434 Starting Task 1 updating [3256609, 3241758, 1598325, ... 
+00:00:00.546535 Starting Task 2 updating [3012157, 2500520, 895108, ... 
+00:00:00.546595 Starting Task 3 updating [4254626, 817771, 1713231, ... 
+00:00:00.546609 Starting Task 4 updating [1876993, 3790831, 4722080, ... 
+00:00:00.546674 Starting Task 5 updating [221526, 2718089, 4434407, ... 
+00:00:00.546734 Starting Task 6 updating [50327, 3859628, 3540350, ... 
+00:00:00.546819 Starting Task 7 updating [1757900, 2352841, 2119111, ... 
+00:00:00.546881 Starting Task 8 updating [1850490, 1242981, 1343989, ... 
+00:00:00.546947 Starting Task 9 updating [948217, 298486, 2916392, ... 
+00:00:00.567970 Reader finished query 0 needed 23 avg run time is 23
+00:00:00.568188 Found un_commited data 25 [OK for this level]
+00:00:00.568236 Found non_repeatable reads 11 [OK for this level]
+00:00:00.584585 Reader finished query 1 needed 41 avg run time is 20
+00:00:00.584646 Found un_commited data 88 [OK for this level]
+00:00:00.584657 Found non_repeatable reads 20 [OK for this level]
+00:00:00.599651 Reader finished query 2 needed 56 avg run time is 18
+00:00:00.599711 Found un_commited data 174 [OK for this level]
+00:00:00.599722 Found non_repeatable reads 26 [OK for this level]
+00:00:00.613771 Reader finished query 3 needed 70 avg run time is 17
+00:00:00.613813 Found un_commited data 288 [OK for this level]
+00:00:00.613822 Found non_repeatable reads 32 [OK for this level]
+00:00:00.628110 Reader finished query 4 needed 84 avg run time is 16
+00:00:00.628197 Found un_commited data 426 [OK for this level]
+00:00:00.628211 Found non_repeatable reads 38 [OK for this level]
+00:00:00.642473 Reader finished query 5 needed 98 avg run time is 16
+00:00:00.642516 Found un_commited data 587 [OK for this level]
+00:00:00.642525 Found non_repeatable reads 41 [OK for this level]
+00:00:00.656601 Reader finished query 6 needed 113 avg run time is 16
+00:00:00.656685 Found un_commited data 775 [OK for this level]
+00:00:00.656697 Found non_repeatable reads 47 [OK for this level]
+00:00:00.670965 Reader finished query 7 needed 127 avg run time is 15
+00:00:00.671010 Found un_commited data 984 [OK for this level]
+00:00:00.671018 Found non_repeatable reads 54 [OK for this level]
+00:00:00.684995 Reader finished query 8 needed 141 avg run time is 15
+00:00:00.685058 Found un_commited data 1219 [OK for this level]
+00:00:00.685072 Found non_repeatable reads 59 [OK for this level]
+00:00:00.699553 Reader finished query 9 needed 156 avg run time is 15
+00:00:00.699602 Found un_commited data 1477 [OK for this level]
+00:00:00.699612 Found non_repeatable reads 65 [OK for this level]
+00:00:00.714119 Reader finished query 10 needed 170 avg run time is 15
+00:00:00.714185 Found un_commited data 1758 [OK for this level]
+00:00:00.714201 Found non_repeatable reads 72 [OK for this level]
+00:00:00.728392 Reader finished query 11 needed 184 avg run time is 15
+00:00:00.728462 Found un_commited data 2063 [OK for this level]
+00:00:00.728473 Found non_repeatable reads 77 [OK for this level]
+00:00:00.742148 Reader finished query 12 needed 198 avg run time is 15
+00:00:00.742185 Found un_commited data 2396 [OK for this level]
+00:00:00.742194 Found non_repeatable reads 86 [OK for this level]
+00:00:00.756362 Reader finished query 13 needed 212 avg run time is 15
+00:00:00.756414 Found un_commited data 2752 [OK for this level]
+00:00:00.756424 Found non_repeatable reads 92 [OK for this level]
+00:00:00.770633 Reader finished query 14 needed 227 avg run time is 15
+00:00:00.770682 Found un_commited data 3136 [OK for this level]
+00:00:00.770728 Found non_repeatable reads 98 [OK for this level]
+00:00:00.784260 Reader finished query 15 needed 240 avg run time is 15
+00:00:00.784297 Found un_commited data 3541 [OK for this level]
+00:00:00.784303 Found non_repeatable reads 107 [OK for this level]
+00:00:00.798357 Reader finished query 16 needed 254 avg run time is 14
+00:00:00.798420 Found un_commited data 3976 [OK for this level]
+00:00:00.798427 Found non_repeatable reads 112 [OK for this level]
+00:00:00.812451 Reader finished query 17 needed 268 avg run time is 14
+00:00:00.812517 Found un_commited data 4433 [OK for this level]
+00:00:00.812531 Found non_repeatable reads 119 [OK for this level]
+00:00:00.826772 Reader finished query 18 needed 283 avg run time is 14
+00:00:00.826814 Found un_commited data 4914 [OK for this level]
+00:00:00.826824 Found non_repeatable reads 124 [OK for this level]
+00:00:00.840725 Reader finished query 19 needed 297 avg run time is 14
+00:00:00.840760 Found un_commited data 5422 [OK for this level]
+00:00:00.840770 Found non_repeatable reads 128 [OK for this level]
+00:00:00.854884 Reader finished query 20 needed 311 avg run time is 14
+00:00:00.854916 Found un_commited data 5953 [OK for this level]
+00:00:00.854924 Found non_repeatable reads 137 [OK for this level]
+00:00:00.868800 Reader finished query 21 needed 325 avg run time is 14
+00:00:00.868832 Found un_commited data 6506 [OK for this level]
+00:00:00.868841 Found non_repeatable reads 144 [OK for this level]
+00:00:00.882352 Reader finished query 22 needed 338 avg run time is 14
+00:00:00.882406 Found un_commited data 7088 [OK for this level]
+00:00:00.882416 Found non_repeatable reads 150 [OK for this level]
+00:00:00.896359 Reader finished query 23 needed 352 avg run time is 14
+00:00:00.896416 Found un_commited data 7693 [OK for this level]
+00:00:00.896427 Found non_repeatable reads 157 [OK for this level]
+00:00:00.910609 Reader finished query 24 needed 367 avg run time is 14
+00:00:00.910665 Found un_commited data 8320 [OK for this level]
+00:00:00.910676 Found non_repeatable reads 162 [OK for this level]
+00:00:00.924856 Reader finished query 25 needed 381 avg run time is 14
+00:00:00.924892 Found un_commited data 8973 [OK for this level]
+00:00:00.924899 Found non_repeatable reads 171 [OK for this level]
+00:00:00.939169 Reader finished query 26 needed 395 avg run time is 14
+00:00:00.939206 Found un_commited data 9647 [OK for this level]
+00:00:00.939215 Found non_repeatable reads 179 [OK for this level]
+00:00:00.953790 Reader finished query 27 needed 410 avg run time is 14
+00:00:00.953828 Found un_commited data 10347 [OK for this level]
+00:00:00.953837 Found non_repeatable reads 183 [OK for this level]
+00:00:00.969070 Reader finished query 28 needed 425 avg run time is 14
+00:00:00.969103 Found un_commited data 11071 [OK for this level]
+00:00:00.969112 Found non_repeatable reads 191 [OK for this level]
+00:00:00.983644 Reader finished query 29 needed 440 avg run time is 14
+00:00:00.983697 Found un_commited data 11822 [OK for this level]
+00:00:00.983709 Found non_repeatable reads 196 [OK for this level]
+00:00:00.998090 Reader finished query 30 needed 454 avg run time is 14
+00:00:00.998128 Found un_commited data 12597 [OK for this level]
+00:00:00.998135 Found non_repeatable reads 201 [OK for this level]
+00:00:01.012301 Reader finished query 31 needed 468 avg run time is 14
+00:00:01.012353 Found un_commited data 13396 [OK for this level]
+00:00:01.012364 Found non_repeatable reads 208 [OK for this level]
+00:00:01.026391 Reader finished query 32 needed 482 avg run time is 14
+00:00:01.026433 Found un_commited data 14219 [OK for this level]
+00:00:01.026441 Found non_repeatable reads 215 [OK for this level]
+00:00:01.040537 Reader finished query 33 needed 497 avg run time is 14
+00:00:01.040603 Found un_commited data 15073 [OK for this level]
+00:00:01.040618 Found non_repeatable reads 223 [OK for this level]
+00:00:01.055143 Reader finished query 34 needed 511 avg run time is 14
+00:00:01.055188 Found un_commited data 15948 [OK for this level]
+00:00:01.055198 Found non_repeatable reads 230 [OK for this level]
+00:00:01.069218 Reader finished query 35 needed 525 avg run time is 14
+00:00:01.069260 Found un_commited data 16848 [OK for this level]
+00:00:01.069284 Found non_repeatable reads 234 [OK for this level]
+00:00:01.083397 Reader finished query 36 needed 539 avg run time is 14
+00:00:01.083448 Found un_commited data 17775 [OK for this level]
+00:00:01.083470 Found non_repeatable reads 243 [OK for this level]
+00:00:01.097520 Reader finished query 37 needed 553 avg run time is 14
+00:00:01.097560 Found un_commited data 18726 [OK for this level]
+00:00:01.097571 Found non_repeatable reads 248 [OK for this level]
+00:00:01.111510 Reader finished query 38 needed 567 avg run time is 14
+00:00:01.111554 Found un_commited data 19703 [OK for this level]
+00:00:01.111564 Found non_repeatable reads 255 [OK for this level]
+00:00:01.125631 Reader finished query 39 needed 582 avg run time is 14
+00:00:01.125674 Found un_commited data 20704 [OK for this level]
+00:00:01.125681 Found non_repeatable reads 262 [OK for this level]
+00:00:01.139984 Reader finished query 40 needed 596 avg run time is 14
+00:00:01.140033 Found un_commited data 21728 [OK for this level]
+00:00:01.140043 Found non_repeatable reads 268 [OK for this level]
+00:00:01.154405 Reader finished query 41 needed 610 avg run time is 14
+00:00:01.154448 Found un_commited data 22780 [OK for this level]
+00:00:01.154455 Found non_repeatable reads 276 [OK for this level]
+00:00:01.168530 Reader finished query 42 needed 624 avg run time is 14
+00:00:01.168578 Found un_commited data 23851 [OK for this level]
+00:00:01.168589 Found non_repeatable reads 283 [OK for this level]
+00:00:01.183107 Reader finished query 43 needed 639 avg run time is 14
+00:00:01.183152 Found un_commited data 24949 [OK for this level]
+00:00:01.183161 Found non_repeatable reads 287 [OK for this level]
+00:00:01.197441 Reader finished query 44 needed 653 avg run time is 14
+00:00:01.197477 Found un_commited data 26070 [OK for this level]
+00:00:01.197486 Found non_repeatable reads 294 [OK for this level]
+00:00:01.211805 Reader finished query 45 needed 668 avg run time is 14
+00:00:01.211850 Found un_commited data 27216 [OK for this level]
+00:00:01.211859 Found non_repeatable reads 300 [OK for this level]
+00:00:01.226095 Reader finished query 46 needed 682 avg run time is 14
+00:00:01.226131 Found un_commited data 28387 [OK for this level]
+00:00:01.226138 Found non_repeatable reads 305 [OK for this level]
+00:00:01.240306 Reader finished query 47 needed 696 avg run time is 14
+00:00:01.240347 Found un_commited data 29583 [OK for this level]
+00:00:01.240358 Found non_repeatable reads 313 [OK for this level]
+00:00:01.254510 Reader finished query 48 needed 710 avg run time is 14
+00:00:01.254556 Found un_commited data 30799 [OK for this level]
+00:00:01.254565 Found non_repeatable reads 321 [OK for this level]
+00:00:01.268648 Reader finished query 49 needed 725 avg run time is 14
+00:00:01.268715 Found un_commited data 32042 [OK for this level]
+00:00:01.268730 Found non_repeatable reads 324 [OK for this level]
+00:00:01.283057 Reader finished query 50 needed 739 avg run time is 14
+00:00:01.283104 Found un_commited data 33309 [OK for this level]
+00:00:01.283114 Found non_repeatable reads 331 [OK for this level]
+00:00:01.297511 Reader finished query 51 needed 753 avg run time is 14
+00:00:01.297547 Found un_commited data 34599 [OK for this level]
+00:00:01.297555 Found non_repeatable reads 339 [OK for this level]
+00:00:01.311549 Reader finished query 52 needed 767 avg run time is 14
+00:00:01.311632 Found un_commited data 35917 [OK for this level]
+00:00:01.311642 Found non_repeatable reads 343 [OK for this level]
+00:00:01.325646 Reader finished query 53 needed 782 avg run time is 14
+00:00:01.325708 Found un_commited data 37259 [OK for this level]
+00:00:01.325721 Found non_repeatable reads 351 [OK for this level]
+00:00:01.340072 Reader finished query 54 needed 796 avg run time is 14
+00:00:01.340112 Found un_commited data 38630 [OK for this level]
+00:00:01.340121 Found non_repeatable reads 356 [OK for this level]
+00:00:01.354616 Reader finished query 55 needed 811 avg run time is 14
+00:00:01.354666 Found un_commited data 40026 [OK for this level]
+00:00:01.354676 Found non_repeatable reads 364 [OK for this level]
+00:00:01.368686 Reader finished query 56 needed 825 avg run time is 14
+00:00:01.368743 Found un_commited data 41447 [OK for this level]
+00:00:01.368764 Found non_repeatable reads 369 [OK for this level]
+00:00:01.383067 Reader finished query 57 needed 839 avg run time is 14
+00:00:01.383127 Found un_commited data 42893 [OK for this level]
+00:00:01.383138 Found non_repeatable reads 375 [OK for this level]
+00:00:01.397292 Reader finished query 58 needed 853 avg run time is 14
+00:00:01.397344 Found un_commited data 44363 [OK for this level]
+00:00:01.397358 Found non_repeatable reads 381 [OK for this level]
+00:00:01.411681 Reader finished query 59 needed 868 avg run time is 14
+00:00:01.411793 Found un_commited data 45859 [OK for this level]
+00:00:01.411815 Found non_repeatable reads 385 [OK for this level]
+00:00:01.425865 Reader finished query 60 needed 882 avg run time is 14
+00:00:01.425921 Found un_commited data 47380 [OK for this level]
+00:00:01.425930 Found non_repeatable reads 388 [OK for this level]
+00:00:01.439987 Reader finished query 61 needed 896 avg run time is 14
+00:00:01.440030 Found un_commited data 48923 [OK for this level]
+00:00:01.440039 Found non_repeatable reads 393 [OK for this level]
+00:00:01.454474 Reader finished query 62 needed 910 avg run time is 14
+00:00:01.454521 Found un_commited data 50493 [OK for this level]
+00:00:01.454528 Found non_repeatable reads 399 [OK for this level]
+00:00:01.468462 Reader finished query 63 needed 924 avg run time is 14
+00:00:01.468501 Found un_commited data 52086 [OK for this level]
+00:00:01.468510 Found non_repeatable reads 406 [OK for this level]
+00:00:01.482748 Reader finished query 64 needed 939 avg run time is 14
+00:00:01.482807 Found un_commited data 53700 [OK for this level]
+00:00:01.482820 Found non_repeatable reads 410 [OK for this level]
+00:00:01.497280 Reader finished query 65 needed 953 avg run time is 14
+00:00:01.497325 Found un_commited data 55340 [OK for this level]
+00:00:01.497335 Found non_repeatable reads 414 [OK for this level]
+00:00:01.511281 Reader finished query 66 needed 967 avg run time is 14
+00:00:01.511358 Found un_commited data 57003 [OK for this level]
+00:00:01.511369 Found non_repeatable reads 421 [OK for this level]
+00:00:01.525571 Reader finished query 67 needed 982 avg run time is 14
+00:00:01.525616 Found un_commited data 58688 [OK for this level]
+00:00:01.525624 Found non_repeatable reads 428 [OK for this level]
+00:00:01.539897 Reader finished query 68 needed 996 avg run time is 14
+00:00:01.539932 Found un_commited data 60403 [OK for this level]
+00:00:01.539939 Found non_repeatable reads 435 [OK for this level]
+00:00:01.554370 Reader finished query 69 needed 1010 avg run time is 14
+00:00:01.554411 Found un_commited data 62141 [OK for this level]
+00:00:01.554417 Found non_repeatable reads 443 [OK for this level]
+00:00:01.568497 Reader finished query 70 needed 1024 avg run time is 14
+00:00:01.568532 Found un_commited data 63904 [OK for this level]
+00:00:01.568540 Found non_repeatable reads 450 [OK for this level]
+00:00:01.582871 Reader finished query 71 needed 1039 avg run time is 14
+00:00:01.582927 Found un_commited data 65695 [OK for this level]
+00:00:01.582939 Found non_repeatable reads 459 [OK for this level]
+00:00:01.586160 Done task 1. I am finisher number 1
+00:00:01.586227 Done task 0. I am finisher number 3
+00:00:01.586238 Done task 3. I am finisher number 4
+00:00:01.586248 Done task 2. I am finisher number 2
+00:00:01.586798 Done task 7. I am finisher number 5
+00:00:01.586830 Done task 4. I am finisher number 6
+00:00:01.587503 Done task 5. I am finisher number 7
+00:00:01.587606 Done task 6. I am finisher number 8
+00:00:01.587713 Done task 8. I am finisher number 9
+00:00:01.597261 Reader finished query 72 needed 1053 avg run time is 14
+00:00:01.597328 Found un_commited data 66148 [OK for this level]
+00:00:01.597347 Found non_repeatable reads 460 [OK for this level]
+00:00:01.611378 Reader finished query 73 needed 1067 avg run time is 14
+00:00:01.611451 Found un_commited data 66153 [OK for this level]
+00:00:01.611461 Found non_repeatable reads 461 [OK for this level]
+00:00:01.625720 Reader finished query 74 needed 1082 avg run time is 14
+00:00:01.625763 Found un_commited data 66160 [OK for this level]
+00:00:01.625785 Found non_repeatable reads 462 [OK for this level]
+00:00:01.639618 Reader finished query 75 needed 1096 avg run time is 14
+00:00:01.639660 Found un_commited data 66171 [OK for this level]
+00:00:01.639669 Found non_repeatable reads 463 [OK for this level]
+00:00:01.653991 Reader finished query 76 needed 1110 avg run time is 14
+00:00:01.654033 Found un_commited data 66184 [OK for this level]
+00:00:01.654043 Found non_repeatable reads 464 [OK for this level]
+00:00:01.668095 Reader finished query 77 needed 1124 avg run time is 14
+00:00:01.668150 Found un_commited data 66200 [OK for this level]
+00:00:01.668160 Found non_repeatable reads 464 [OK for this level]
+00:00:01.682390 Reader finished query 78 needed 1138 avg run time is 14
+00:00:01.682453 Found un_commited data 66219 [OK for this level]
+00:00:01.682469 Found non_repeatable reads 465 [OK for this level]
+00:00:01.696834 Reader finished query 79 needed 1153 avg run time is 14
+00:00:01.696894 Found un_commited data 66240 [OK for this level]
+00:00:01.696906 Found non_repeatable reads 466 [OK for this level]
+00:00:01.710866 Reader finished query 80 needed 1167 avg run time is 14
+00:00:01.710923 Found un_commited data 66265 [OK for this level]
+00:00:01.710934 Found non_repeatable reads 467 [OK for this level]
+00:00:01.725064 Reader finished query 81 needed 1181 avg run time is 14
+00:00:01.725118 Found un_commited data 66292 [OK for this level]
+00:00:01.725128 Found non_repeatable reads 468 [OK for this level]
+00:00:01.739147 Reader finished query 82 needed 1195 avg run time is 14
+00:00:01.739245 Found un_commited data 66323 [OK for this level]
+00:00:01.739260 Found non_repeatable reads 469 [OK for this level]
+00:00:01.753379 Reader finished query 83 needed 1209 avg run time is 14
+00:00:01.753429 Found un_commited data 66356 [OK for this level]
+00:00:01.753438 Found non_repeatable reads 470 [OK for this level]
+00:00:01.766975 Reader finished query 84 needed 1223 avg run time is 14
+00:00:01.767021 Found un_commited data 66392 [OK for this level]
+00:00:01.767031 Found non_repeatable reads 470 [OK for this level]
+00:00:01.781368 Reader finished query 85 needed 1237 avg run time is 14
+00:00:01.781411 Found un_commited data 66430 [OK for this level]
+00:00:01.781419 Found non_repeatable reads 470 [OK for this level]
+00:00:01.795750 Reader finished query 86 needed 1252 avg run time is 14
+00:00:01.795790 Found un_commited data 66471 [OK for this level]
+00:00:01.795799 Found non_repeatable reads 471 [OK for this level]
+00:00:01.809754 Reader finished query 87 needed 1266 avg run time is 14
+00:00:01.809799 Found un_commited data 66515 [OK for this level]
+00:00:01.809810 Found non_repeatable reads 471 [OK for this level]
+00:00:01.824132 Reader finished query 88 needed 1280 avg run time is 14
+00:00:01.824196 Found un_commited data 66561 [OK for this level]
+00:00:01.824209 Found non_repeatable reads 471 [OK for this level]
+00:00:01.838209 Reader finished query 89 needed 1294 avg run time is 14
+00:00:01.838250 Found un_commited data 66609 [OK for this level]
+00:00:01.838258 Found non_repeatable reads 471 [OK for this level]
+00:00:01.852335 Reader finished query 90 needed 1308 avg run time is 14
+00:00:01.852389 Found un_commited data 66660 [OK for this level]
+00:00:01.852403 Found non_repeatable reads 472 [OK for this level]
+00:00:01.866680 Reader finished query 91 needed 1323 avg run time is 14
+00:00:01.866717 Found un_commited data 66713 [OK for this level]
+00:00:01.866726 Found non_repeatable reads 473 [OK for this level]
+00:00:01.880762 Reader finished query 92 needed 1337 avg run time is 14
+00:00:01.880816 Found un_commited data 66770 [OK for this level]
+00:00:01.880826 Found non_repeatable reads 474 [OK for this level]
+00:00:01.894949 Reader finished query 93 needed 1351 avg run time is 14
+00:00:01.895027 Found un_commited data 66829 [OK for this level]
+00:00:01.895035 Found non_repeatable reads 475 [OK for this level]
+00:00:01.909166 Reader finished query 94 needed 1365 avg run time is 14
+00:00:01.909222 Found un_commited data 66892 [OK for this level]
+00:00:01.909243 Found non_repeatable reads 476 [OK for this level]
+00:00:01.922942 Reader finished query 95 needed 1379 avg run time is 14
+00:00:01.922972 Found un_commited data 66957 [OK for this level]
+00:00:01.922979 Found non_repeatable reads 477 [OK for this level]
+00:00:01.936928 Reader finished query 96 needed 1393 avg run time is 14
+00:00:01.936972 Found un_commited data 67024 [OK for this level]
+00:00:01.936982 Found non_repeatable reads 478 [OK for this level]
+00:00:01.951016 Reader finished query 97 needed 1407 avg run time is 14
+00:00:01.951057 Found un_commited data 67094 [OK for this level]
+00:00:01.951066 Found non_repeatable reads 478 [OK for this level]
+00:00:01.964757 Reader finished query 98 needed 1421 avg run time is 14
+00:00:01.964805 Found un_commited data 67167 [OK for this level]
+00:00:01.964815 Found non_repeatable reads 479 [OK for this level]
+00:00:01.978479 Reader finished query 99 needed 1434 avg run time is 14
+00:00:01.978551 Found un_commited data 67243 [OK for this level]
+00:00:01.978566 Found non_repeatable reads 479 [OK for this level]
+00:00:01.992417 Reader finished query 100 needed 1448 avg run time is 14
+00:00:01.992465 Found un_commited data 67322 [OK for this level]
+00:00:01.992476 Found non_repeatable reads 480 [OK for this level]
+00:00:02.006758 Reader finished query 101 needed 1463 avg run time is 14
+00:00:02.006796 Found un_commited data 67403 [OK for this level]
+00:00:02.006804 Found non_repeatable reads 481 [OK for this level]
+00:00:02.020933 Reader finished query 102 needed 1477 avg run time is 14
+00:00:02.021010 Found un_commited data 67488 [OK for this level]
+00:00:02.021030 Found non_repeatable reads 482 [OK for this level]
+00:00:02.035127 Reader finished query 103 needed 1491 avg run time is 14
+00:00:02.035179 Found un_commited data 67575 [OK for this level]
+00:00:02.035189 Found non_repeatable reads 483 [OK for this level]
+00:00:02.049136 Reader finished query 104 needed 1505 avg run time is 14
+00:00:02.049177 Found un_commited data 67664 [OK for this level]
+00:00:02.049186 Found non_repeatable reads 484 [OK for this level]
+00:00:02.063388 Reader finished query 105 needed 1519 avg run time is 14
+00:00:02.063443 Found un_commited data 67756 [OK for this level]
+00:00:02.063453 Found non_repeatable reads 484 [OK for this level]
+00:00:02.077286 Reader finished query 106 needed 1533 avg run time is 14
+00:00:02.077338 Found un_commited data 67850 [OK for this level]
+00:00:02.077349 Found non_repeatable reads 484 [OK for this level]
+00:00:02.091771 Reader finished query 107 needed 1548 avg run time is 14
+00:00:02.091838 Found un_commited data 67947 [OK for this level]
+00:00:02.091852 Found non_repeatable reads 485 [OK for this level]
+00:00:02.105873 Reader finished query 108 needed 1562 avg run time is 14
+00:00:02.105923 Found un_commited data 68046 [OK for this level]
+00:00:02.105932 Found non_repeatable reads 486 [OK for this level]
+00:00:02.119968 Reader finished query 109 needed 1576 avg run time is 14
+00:00:02.120026 Found un_commited data 68148 [OK for this level]
+00:00:02.120036 Found non_repeatable reads 486 [OK for this level]
+00:00:02.134389 Reader finished query 110 needed 1590 avg run time is 14
+00:00:02.134436 Found un_commited data 68253 [OK for this level]
+00:00:02.134446 Found non_repeatable reads 487 [OK for this level]
+00:00:02.148586 Reader finished query 111 needed 1605 avg run time is 14
+00:00:02.148629 Found un_commited data 68360 [OK for this level]
+00:00:02.148639 Found non_repeatable reads 488 [OK for this level]
+00:00:02.163105 Reader finished query 112 needed 1619 avg run time is 14
+00:00:02.163153 Found un_commited data 68470 [OK for this level]
+00:00:02.163163 Found non_repeatable reads 488 [OK for this level]
+00:00:02.177203 Reader finished query 113 needed 1633 avg run time is 14
+00:00:02.177255 Found un_commited data 68583 [OK for this level]
+00:00:02.177285 Found non_repeatable reads 489 [OK for this level]
+00:00:02.191073 Reader finished query 114 needed 1647 avg run time is 14
+00:00:02.191125 Found un_commited data 68699 [OK for this level]
+00:00:02.191146 Found non_repeatable reads 489 [OK for this level]
+00:00:02.205377 Reader finished query 115 needed 1661 avg run time is 14
+00:00:02.205422 Found un_commited data 68819 [OK for this level]
+00:00:02.205435 Found non_repeatable reads 489 [OK for this level]
+00:00:02.219303 Reader finished query 116 needed 1675 avg run time is 14
+00:00:02.219350 Found un_commited data 68940 [OK for this level]
+00:00:02.219360 Found non_repeatable reads 490 [OK for this level]
+00:00:02.233826 Reader finished query 117 needed 1690 avg run time is 14
+00:00:02.233888 Found un_commited data 69065 [OK for this level]
+00:00:02.233902 Found non_repeatable reads 491 [OK for this level]
+00:00:02.247505 Reader finished query 118 needed 1703 avg run time is 14
+00:00:02.247551 Found un_commited data 69193 [OK for this level]
+00:00:02.247561 Found non_repeatable reads 491 [OK for this level]
+00:00:02.261550 Reader finished query 119 needed 1718 avg run time is 14
+00:00:02.261634 Found un_commited data 69323 [OK for this level]
+00:00:02.261646 Found non_repeatable reads 491 [OK for this level]
+00:00:02.275666 Reader finished query 120 needed 1732 avg run time is 14
+00:00:02.275725 Found un_commited data 69456 [OK for this level]
+00:00:02.275738 Found non_repeatable reads 492 [OK for this level]
+00:00:02.290201 Reader finished query 121 needed 1746 avg run time is 14
+00:00:02.290241 Found un_commited data 69592 [OK for this level]
+00:00:02.290249 Found non_repeatable reads 494 [OK for this level]
+00:00:02.304642 Reader finished query 122 needed 1761 avg run time is 14
+00:00:02.304700 Found un_commited data 69730 [OK for this level]
+00:00:02.304711 Found non_repeatable reads 494 [OK for this level]
+00:00:02.318709 Reader finished query 123 needed 1775 avg run time is 14
+00:00:02.318771 Found un_commited data 69871 [OK for this level]
+00:00:02.318781 Found non_repeatable reads 495 [OK for this level]
+00:00:02.332664 Reader finished query 124 needed 1789 avg run time is 14
+00:00:02.332707 Found un_commited data 70015 [OK for this level]
+00:00:02.332716 Found non_repeatable reads 495 [OK for this level]
+00:00:02.346756 Reader finished query 125 needed 1803 avg run time is 14
+00:00:02.346799 Found un_commited data 70162 [OK for this level]
+00:00:02.346808 Found non_repeatable reads 496 [OK for this level]
+00:00:02.360764 Reader finished query 126 needed 1817 avg run time is 14
+00:00:02.360816 Found un_commited data 70311 [OK for this level]
+00:00:02.360827 Found non_repeatable reads 497 [OK for this level]
+00:00:02.375145 Reader finished query 127 needed 1831 avg run time is 14
+00:00:02.375207 Found un_commited data 70463 [OK for this level]
+00:00:02.375222 Found non_repeatable reads 497 [OK for this level]
+00:00:02.388934 Reader finished query 128 needed 1845 avg run time is 14
+00:00:02.388989 Found un_commited data 70617 [OK for this level]
+00:00:02.389000 Found non_repeatable reads 497 [OK for this level]
+00:00:02.403163 Reader finished query 129 needed 1859 avg run time is 14
+00:00:02.403203 Found un_commited data 70774 [OK for this level]
+00:00:02.403210 Found non_repeatable reads 498 [OK for this level]
+00:00:02.417343 Reader finished query 130 needed 1873 avg run time is 14
+00:00:02.417382 Found un_commited data 70933 [OK for this level]
+00:00:02.417388 Found non_repeatable reads 499 [OK for this level]
+00:00:02.431551 Reader finished query 131 needed 1888 avg run time is 14
+00:00:02.431587 Found un_commited data 71096 [OK for this level]
+00:00:02.431594 Found non_repeatable reads 500 [OK for this level]
+00:00:02.445724 Reader finished query 132 needed 1902 avg run time is 14
+00:00:02.445763 Found un_commited data 71262 [OK for this level]
+00:00:02.445772 Found non_repeatable reads 500 [OK for this level]
+00:00:02.459740 Reader finished query 133 needed 1916 avg run time is 14
+00:00:02.459801 Found un_commited data 71430 [OK for this level]
+00:00:02.459812 Found non_repeatable reads 502 [OK for this level]
+00:00:02.473985 Reader finished query 134 needed 1930 avg run time is 14
+00:00:02.474040 Found un_commited data 71601 [OK for this level]
+00:00:02.474064 Found non_repeatable reads 503 [OK for this level]
+00:00:02.488001 Reader finished query 135 needed 1944 avg run time is 14
+00:00:02.488042 Found un_commited data 71774 [OK for this level]
+00:00:02.488051 Found non_repeatable reads 504 [OK for this level]
+00:00:02.502111 Reader finished query 136 needed 1958 avg run time is 14
+00:00:02.502153 Found un_commited data 71950 [OK for this level]
+00:00:02.502163 Found non_repeatable reads 504 [OK for this level]
+00:00:02.516398 Reader finished query 137 needed 1972 avg run time is 14
+00:00:02.516448 Found un_commited data 72129 [OK for this level]
+00:00:02.516456 Found non_repeatable reads 505 [OK for this level]
+00:00:02.530546 Reader finished query 138 needed 1987 avg run time is 14
+00:00:02.530596 Found un_commited data 72311 [OK for this level]
+00:00:02.530603 Found non_repeatable reads 505 [OK for this level]
+00:00:02.544763 Reader finished query 139 needed 2001 avg run time is 14
+00:00:02.544862 Found un_commited data 72496 [OK for this level]
+00:00:02.544876 Found non_repeatable reads 506 [OK for this level]
+00:00:02.558945 Reader finished query 140 needed 2015 avg run time is 14
+00:00:02.558990 Found un_commited data 72683 [OK for this level]
+00:00:02.558998 Found non_repeatable reads 507 [OK for this level]
+00:00:02.573457 Reader finished query 141 needed 2029 avg run time is 14
+00:00:02.573496 Found un_commited data 72874 [OK for this level]
+00:00:02.573505 Found non_repeatable reads 508 [OK for this level]
+00:00:02.587718 Reader finished query 142 needed 2044 avg run time is 14
+00:00:02.587755 Found un_commited data 73066 [OK for this level]
+00:00:02.587764 Found non_repeatable reads 508 [OK for this level]
+00:00:02.601831 Reader finished query 143 needed 2058 avg run time is 14
+00:00:02.601867 Found un_commited data 73261 [OK for this level]
+00:00:02.601877 Found non_repeatable reads 509 [OK for this level]
+00:00:02.616109 Reader finished query 144 needed 2072 avg run time is 14
+00:00:02.616168 Found un_commited data 73458 [OK for this level]
+00:00:02.616178 Found non_repeatable reads 510 [OK for this level]
+00:00:02.626716 Done task 9. I am finisher number 10
+00:00:02.630524 Reader finished query 145 needed 2087 avg run time is 14
+00:00:02.630558 Found un_commited data 73608 [OK for this level]
+00:00:02.630566 Found non_repeatable reads 510 [OK for this level]
+00:00:02.659225 [DONE] Task execution after roughly 2111.0 ms finished: 10 of 10
