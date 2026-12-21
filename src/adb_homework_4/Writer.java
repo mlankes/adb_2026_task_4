@@ -168,19 +168,22 @@ public class Writer extends Transaction  {
 
 	@Override
 	public boolean rollback() {
-		if (beforeImages.size() != myWriteLocks.size()) {
-			throw new IllegalStateException("Every held write lock must have a matching before-image");
+		try {
+			if (beforeImages.size() > myWriteLocks.size()) {
+				throw new IllegalStateException("Every before-image must have a held write lock");
+			}
+			for (int i = beforeImages.size() - 1; i >= 0; i--) {
+				table.restoreOldTupleValues(beforeImages.get(i), myWriteLocks.get(i));
+			}
+		} finally {
+			for (int tid : new ArrayList<Integer>(myWriteLocks)) {
+				table.releaseWriteLock(tid, this);
+			}
+			for (int tid : new ArrayList<Integer>(myReadLocks)) {
+				table.releaseReadLock(tid, this);
+			}
+			beforeImages.clear();
 		}
-		for (int i = myWriteLocks.size() - 1; i >= 0; i--) {
-			table.restoreOldTupleValues(beforeImages.get(i), myWriteLocks.get(i));
-		}
-		for (int tid : new ArrayList<Integer>(myWriteLocks)) {
-			table.releaseWriteLock(tid, this);
-		}
-		for (int tid : new ArrayList<Integer>(myReadLocks)) {
-			table.releaseReadLock(tid, this);
-		}
-		beforeImages.clear();
 		return true;
 	}
 }

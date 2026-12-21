@@ -4,6 +4,7 @@ import java.io.Serial;
 import java.util.ArrayList;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Extends Java's runnable Interface with an additional rollback() method. And other stuff you need to manage transactions and avoid or release deadlocks.
@@ -16,6 +17,7 @@ public abstract class  Transaction implements Runnable{
 	static final AtomicLong NEXT_ID = new AtomicLong(0);
 	private TxTimestamp timestamp;
 	private boolean retrying;
+	private final AtomicInteger deadlockAbortCount = new AtomicInteger();
 
 	/**
 	 * In this list you should manage all the read locks the transaction currently holds.
@@ -53,6 +55,14 @@ public abstract class  Transaction implements Runnable{
 
 	boolean isAbortRequested() {
 		return abortRequested.get();
+	}
+
+	int deadlockAbortCount() {
+		return deadlockAbortCount.get();
+	}
+
+	void recordDeadlockAbort() {
+		deadlockAbortCount.incrementAndGet();
 	}
 
 	void checkAbort() {

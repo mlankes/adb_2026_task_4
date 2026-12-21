@@ -422,17 +422,25 @@ public class LockingTable {
 		StringBuilder chain = new StringBuilder();
 		for (Transaction t : cycle) {
 			chain.append(taskName(t)).append(" -> ");
-			if (t.timestamp().compareTo(victim.timestamp()) > 0) {
+			if (isPreferredVictim(t, victim)) {
 				victim = t;
 			}
 		}
-		victim.requestAbort();
+		if (victim.requestAbort()) {
+			victim.recordDeadlockAbort();
+		}
 		waiting.remove(victim);
 		lockMonitor.notifyAll();
 		deadlocks++;
 		System.out.println("Deadlock " + deadlocks + "  " + chain + taskName(requester)
 				+ ", aborting " + taskName(victim));
 		return true;
+	}
+
+	private boolean isPreferredVictim(Transaction candidate, Transaction current) {
+		int abortCountComparison = Integer.compare(candidate.deadlockAbortCount(), current.deadlockAbortCount());
+		return abortCountComparison < 0
+				|| (abortCountComparison == 0 && candidate.timestamp().compareTo(current.timestamp()) > 0);
 	}
 
 	private String taskName(Transaction t) {
