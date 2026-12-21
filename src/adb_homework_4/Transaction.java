@@ -36,6 +36,7 @@ public abstract class  Transaction implements Runnable{
 	public boolean begin_of_transaction() {
 		if (!retrying) {
 			timestamp = new TxTimestamp(System.currentTimeMillis(), NEXT_ID.getAndIncrement());
+			deadlockAbortCount.set(0);
 		}
 		retrying = false;
 		myReadLocks.clear();

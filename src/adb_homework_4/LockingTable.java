@@ -12,6 +12,7 @@ import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * 
@@ -312,9 +313,9 @@ public class LockingTable {
 		isolation_level = REPEATABLE_READ;
 		//isolation_level = READ_COMMITED;
 		// isolation_level = READ_UN_COMMITED;
-		DeadlockPolicy deadlock_policy = DeadlockPolicy.DETECT;
-		LockingStrategy locking_strategy = LockingStrategy.TYPICAL;
-		RetryStrategy retry_strategy = RetryStrategy.FIXED_DELAY;
+		DeadlockPolicy deadlock_policy = DeadlockPolicy.NONE;
+		LockingStrategy locking_strategy = LockingStrategy.ATOMIC_LOCKING;
+		RetryStrategy retry_strategy = RetryStrategy.EXPONENTIAL_BACKOFF; // only relevant for Lockingstrategy ATOMIC_LOCKING
 		LockingTable.numTasks = 10;// On my machine 10 tasks is enough plenty of deadlocks for REPEATABLE_READ isolation level. XXX-set it before creating LockingTable
 		
 		//Create DB
@@ -419,7 +420,6 @@ public class LockingTable {
 	private void acquireRowWithDetection(int tid, Transaction t, boolean write, int permits) {
 		try {
 			while (true) {
-				t.checkAbort();
 				synchronized (lockMonitor) {
 					t.checkAbort();
 					boolean queued = !waiting.isEmpty() && !blockers(t, tid, write).isEmpty();
@@ -430,32 +430,14 @@ public class LockingTable {
 						return;
 					}
 					waiting.putIfAbsent(t, new LockRequest(tid, write));
-				}
-
-				boolean acquired;
-				try {
-					acquired = rowLocks[tid].tryAcquire(permits,
-							DEADLOCK_DETECTION_TIMEOUT_MILLIS, TimeUnit.MILLISECONDS);
-				} catch (InterruptedException e) {
-					Thread.currentThread().interrupt();
-					throw new Transaction.TransactionAbortedException();
-				}
-
-				synchronized (lockMonitor) {
-					if (acquired) {
-						if (t.isAbortRequested()) {
-							rowLocks[tid].release(permits);
-							waiting.remove(t);
-							lockMonitor.notifyAll();
-							t.checkAbort();
-						}
-						waiting.remove(t);
-						registerRowLock(tid, t, write);
-						lockMonitor.notifyAll();
-						return;
-					}
-					t.checkAbort();
 					resolveDeadlock(t);
+					t.checkAbort();
+					try {
+						lockMonitor.wait(DEADLOCK_DETECTION_TIMEOUT_MILLIS);
+					} catch (InterruptedException e) {
+						Thread.currentThread().interrupt();
+						throw new Transaction.TransactionAbortedException();
+					}
 				}
 			}
 		} finally {
@@ -583,29 +565,41 @@ public class LockingTable {
 		}
 	}
 
-	private void waitBeforeRetry(Transaction transaction, int retryAttempt) {
+	void waitBeforeRetry(Transaction transaction, int retryAttempt) {
 		transaction.checkAbort();
+		sleepForRetry(retryAttempt);
+		transaction.checkAbort();
+	}
+
+	void waitAfterAbort(int retryAttempt) {
+		sleepForRetry(retryAttempt);
+	}
+
+	private void sleepForRetry(int retryAttempt) {
 		try {
 			Thread.sleep(retryDelayMillis(retryAttempt));
 		} catch (InterruptedException e) {
 			Thread.currentThread().interrupt();
 			throw new Transaction.TransactionAbortedException();
 		}
-		transaction.checkAbort();
 	}
 
 	private long retryDelayMillis(int retryAttempt) {
 		if (retryStrategy == RetryStrategy.FIXED_DELAY) {
 			return initialRetryDelayMillis;
 		}
-		long delay = initialRetryDelayMillis;
-		for (int i = 0; i < retryAttempt && delay < maxRetryDelayMillis; i++) {
-			if (delay > maxRetryDelayMillis / 2) {
-				return maxRetryDelayMillis;
+		long cap = initialRetryDelayMillis;
+		for (int i = 0; i < retryAttempt && cap < maxRetryDelayMillis; i++) {
+			if (cap > maxRetryDelayMillis / 2) {
+				cap = maxRetryDelayMillis;
+				break;
 			}
-			delay *= 2;
+			cap *= 2;
 		}
-		return Math.min(delay, maxRetryDelayMillis);
+		cap = Math.min(cap, maxRetryDelayMillis);
+		// Equal jitter in [max(1, cap / 2), cap]
+		long min = Math.max(1, cap / 2);
+		return min + ThreadLocalRandom.current().nextLong(cap - min + 1);
 	}
 
 	private void abortConflictingTransactions(Transaction requester, int tid) {

@@ -50,6 +50,7 @@ public class Reader extends Transaction {
 	public void run() {
 		start = System.currentTimeMillis();
 		last_stop = start;
+		int retryAttempt = 0;
 		while(table.tasksFinished.get()!=LockingTable.numTasks) {// runs until last Writer task is done. Objective is to execute as many loops as possible.
 			begin_of_transaction();
 			try {
@@ -73,12 +74,17 @@ public class Reader extends Transaction {
 			} catch (TransactionAbortedException aborted) {
 				rollback();
 				markRolledBack();
+				if (table.deadlockPolicy == LockingTable.DeadlockPolicy.DETECT) {
+					table.waitAfterAbort(retryAttempt++);
+				}
 				continue;
 			}
+			retryAttempt = 0;
 			stop = System.currentTimeMillis();
 			
 			// Print statistics
 			System.out.println("Reader finished query "+(numExecutions++)+" needed "+(stop-last_stop)+ " avg run time is "+(stop-start)/(long)numExecutions);
+			last_stop = stop;
 			if(!un_commited.isEmpty()) {
 				if(table.isolationLevel <= LockingTable.READ_UN_COMMITED)
 					System.out.println("Found un_commited data "+this.un_commited.size()+ " [OK for this level]");

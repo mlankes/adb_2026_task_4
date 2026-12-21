@@ -100,9 +100,12 @@ public final class Benchmark {
 				}
 				case "task4_deadlock_detection" -> {
 					for (int queryCount : queryCounts) {
-						runTrials(csv, options, scenario, LockingTable.REPEATABLE_READ,
-								LockingTable.DeadlockPolicy.DETECT, LockingTable.LockingStrategy.TYPICAL,
-								LockingTable.RetryStrategy.FIXED_DELAY, options.tasks, queryCount);
+						for (LockingTable.RetryStrategy retry : LockingTable.RetryStrategy.values()) {
+							runTrials(csv, options, scenario, LockingTable.REPEATABLE_READ,
+									LockingTable.DeadlockPolicy.DETECT,
+									LockingTable.LockingStrategy.TYPICAL,
+									retry, options.tasks, queryCount);
+						}
 					}
 				}
 				default -> throw new IllegalStateException("Unknown selected scenario: " + scenario);
@@ -388,7 +391,7 @@ public final class Benchmark {
 		private int queries = 100;
 		private int repeats = 3;
 		private int maxSweepTasks;
-		private int timeoutSeconds = 60;
+		private int timeoutSeconds = 120;
 		private long seed = 123456;
 		private List<Integer> querySweep;
 		private List<String> scenarios = SCENARIOS;

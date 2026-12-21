@@ -74,6 +74,8 @@ public class Writer extends Transaction  {
 
 	@Override
 	public void run() {
+		table.writerTaskStarted();
+		int retryAttempt = 0;
 		while (true) {
 			begin_of_transaction();
 			beforeImages.clear();
@@ -100,10 +102,13 @@ public class Writer extends Transaction  {
 				comitted.set(false);
 				rollback();
 				markRolledBack();
+				if (table.deadlockPolicy == LockingTable.DeadlockPolicy.DETECT) {
+					table.waitAfterAbort(retryAttempt++);
+				}
 			}
 		}
 		
-		System.out.println("Done task "+task+". I am finisher number "+table.tasksFinished.incrementAndGet());
+		System.out.println("Done task "+task+". I am finisher number "+table.writerTaskFinished());
 	}
 
 	void update_repeatable_read() {
