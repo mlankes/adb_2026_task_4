@@ -17,57 +17,643 @@
 }
 \makeatother
 
-\title{ADB PS Homework 4}
-% \subtitle{Optional subtitle}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, decorations.pathreplacing, calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{booktabs}
+
+% Minimalist, colorblind-friendly palette
+\definecolor{rwBlue}{RGB}{37, 99, 235}      % Reader / Shared (S) lock
+\definecolor{rwBlueBg}{RGB}{239, 246, 255}
+\definecolor{rwAmber}{RGB}{217, 119, 6}     % Writer / Exclusive (X) lock
+\definecolor{rwAmberBg}{RGB}{255, 247, 237}
+\definecolor{rwRed}{RGB}{185, 28, 28}       % Anomaly / Allowed
+\definecolor{rwRedBg}{RGB}{254, 242, 242}
+\definecolor{rwGreen}{RGB}{21, 128, 61}     % Safe / Prevented
+\definecolor{rwGreenBg}{RGB}{240, 253, 244}
+\definecolor{rwSlate}{RGB}{71, 85, 105}     % Neutral / Blocked / Axes
+\definecolor{rwSlateBg}{RGB}{241, 245, 249}
+
+\tikzset{
+lane label/.style={font=\scriptsize\bfseries, text=rwSlate!90!black,
+        anchor=east, align=right},
+time axis/.style={-{Stealth[length=4pt]}, draw=rwSlate!70, line width=0.6pt},
+op box/.style={rounded corners=2pt, line width=0.7pt, minimum height=0.62cm,
+        inner xsep=2.5pt, font=\scriptsize, align=center},
+r box/.style={op box, draw=rwBlue, fill=rwBlueBg, text=rwBlue!85!black},
+w box/.style={op box, draw=rwAmber, fill=rwAmberBg, text=rwAmber!85!black},
+bad box/.style={op box, draw=rwRed, fill=rwRedBg, text=rwRed!90!black, line width=0.9pt},
+good box/.style={op box, draw=rwGreen, fill=rwGreenBg, text=rwGreen!85!black},
+block box/.style={op box, draw=rwSlate, fill=rwSlateBg, text=rwSlate, dashed},
+lock brace/.style={decorate, decoration={brace, amplitude=4pt, raise=2pt},
+        line width=0.7pt},
+lock brace down/.style={decorate, decoration={brace, mirror, amplitude=4pt, raise=2pt},
+        line width=0.7pt},
+}
+
+\newcommand{\statusbadge}[3]{%
+    \tikz[baseline=-0.5ex]\node[rounded corners=2pt, fill=#1, draw=#2,
+        line width=0.5pt, inner xsep=4pt, inner ysep=1.8pt,
+        font=\scriptsize\bfseries, text=#2!90!black]{#3};%
+}
+
+\title{Advanced Databases PS Homework 4}
+\subtitle{Group 5}
 \date{\today}
 \author{Thomas Dürrmeier, Manuel Lankes, Michael Lenort}
 % \institute{Univerity of Salzburg}
 
 \begin{document}
-
 \maketitle
 
 \section{Task 1}
 
-\begin{frame}{Getting familiar with the infrastructure}
+\begin{frame}{Database Anomalies}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.49\textwidth}
+            \centering
+            \textbf{\color{rwRed}Dirty read}\\[-2pt]
+            {\footnotesize Reads an uncommitted change from\\[-3pt]another transaction}
+            \vspace{0.75em}
+
+            \begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily]
+                \node[lane label] at (1.1,2.1) {Updater};
+                \node[lane label] at (1.1,0.9) {Reader};
+                \draw[gray!25] (1.2,1.5) -- (6.55,1.5);
+                \node[w box,minimum width=1.65cm] at (2.5,2.1)
+                {write 100\\{\scriptsize not committed}};
+                \node[bad box,minimum width=1.55cm] at (4.25,0.9)
+                {reads 100};
+                \node[w box,dashed,minimum width=1.55cm] at (5.9,2.1)
+                {abort\\restore 0};
+                \draw[-{Stealth[length=3pt]},draw=rwAmber] (3.55,2.1) -- (5.03,2.1);
+                \draw[-{Stealth[length=3pt]},dashed,draw=rwRed] (2.85,1.65) -- (3.9,1.25);
+                \draw[time axis] (1.2,0.25) -- (6.35,0.25) node[right,font=\scriptsize]{time};
+            \end{tikzpicture}
+        \end{column}
+        \begin{column}{0.49\textwidth}
+            \centering
+            \textbf{\color{rwRed}Non-repeatable read}\\[-2pt]
+            {\footnotesize A later read sees a new committed value\\[-3pt]within the same transaction}
+            \vspace{0.75em}
+
+            \begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily]
+                \node[lane label] at (1.1,2.1) {Updater};
+                \node[lane label] at (1.1,0.9) {Reader};
+                \draw[gray!25] (1.2,1.5) -- (6.55,1.5);
+                \node[r box,minimum width=1.25cm] at (2.1,0.9)
+                {reads 0};
+                \node[w box,minimum width=1.65cm] at (3.9,2.1)
+                {write 100\\commit};
+                \node[bad box,minimum width=1.35cm] at (5.75,0.9)
+                {reads 100};
+                \draw[-{Stealth[length=3pt]},draw=rwBlue] (2.8,0.9) -- (5.03,0.9)
+                node[midway,below=2pt,font=\scriptsize,text=rwRed] {$0 \ne 100$};
+                \draw[-{Stealth[length=3pt]},draw=rwAmber] (4.75,1.75) -- (5.28,1.25);
+                \draw[time axis] (1.2,0.25) -- (6.35,0.25) node[right,font=\scriptsize]{time};
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+
+\end{frame}
+
+\begin{frame}{Isolation Levels and their Guarantees}
+    \small
+    \renewcommand{\arraystretch}{1.25}
+    \setlength{\tabcolsep}{4pt}
+    {\centering
+        \begin{tabular}{@{}p{2.85cm}p{5.9cm}p{1.7cm}p{2.55cm}@{}}
+            \toprule
+            \textbf{Isolation level} & \textbf{How it works}                                                                     & \textbf{Dirty read} & \textbf{Non-repeatable read} \\
+            \midrule
+            Read uncommitted
+                                     & No row locks; reads may see changes before commit
+                                     & \textcolor{rwRed}{Allowed}
+                                     & \textcolor{rwRed}{Allowed}                                                                                                                     \\
+            Read committed
+                                     & \textbf{R:} R-lock released after each read.\newline \textbf{W:} X-lock held until commit
+                                     & \textcolor{rwGreen}{Prevented}
+                                     & \textcolor{rwRed}{Allowed}                                                                                                                     \\
+            Repeatable read
+                                     & \textbf{R:} R-lock held until commit.\newline \textbf{W:} X-lock held until commit
+                                     & \textcolor{rwGreen}{Prevented}
+                                     & \textcolor{rwGreen}{Prevented}                                                                                                                 \\
+            Serializable
+                                     & Transactions run one at a time via an exclusive table lock (no interleaving)
+                                     & \textcolor{rwGreen}{Prevented}
+                                     & \textcolor{rwGreen}{Prevented}                                                                                                                 \\
+            \bottomrule
+        \end{tabular}\par}
+
+    \vfill
+    \footnotesize
+    For RC/RR, writers set the commit flag before releasing X-locks, blocking dirty reads.\\
+    No phantom reads: the workload has no inserts or deletes.
+\end{frame}
+
+\begin{frame}{Task 1: Runtime Results}
+    \small
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.49\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[
+                        width=\linewidth,
+                        height=4.5cm,
+                        title={Reader full scans (median, log scale)},
+                        title style={font=\small\bfseries},
+                        xlabel={Isolation level},
+                        ylabel={Full scans},
+                        ymode=log,
+                        log basis y=10,
+                        ymin=0.5,
+                        ymax=10000,
+                        ytick={1,10,100,1000,10000},
+                        xmin=0.5,
+                        xmax=4.5,
+                        xtick={1,2,3,4},
+                        xticklabels={RU,RC,RR,Serial},
+                        tick label style={font=\scriptsize},
+                        label style={font=\scriptsize},
+                        ymajorgrids=true,
+                        grid style={gray!20},
+                        axis lines=left,
+                        clip=false
+                    ]
+                    \addplot[only marks, mark=*, mark size=2.5pt, rwBlue]
+                    coordinates {(1,2627) (2,1) (4,2)};
+                    \node[font=\tiny, text=rwRed, align=center, anchor=south]
+                    at (axis cs:3,0.65) {3/3\\timeout};
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+        \begin{column}{0.49\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[
+                        width=\linewidth,
+                        height=4.5cm,
+                        title={Writer elapsed time (median)},
+                        title style={font=\small\bfseries},
+                        xlabel={Isolation level},
+                        ylabel={Milliseconds},
+                        ymin=0,
+                        ymax=12000,
+                        ytick={0,2000,4000,6000,8000,10000,12000},
+                        xmin=0.5,
+                        xmax=4.5,
+                        xtick={1,2,3,4},
+                        xticklabels={RU,RC,RR,Serial},
+                        tick label style={font=\scriptsize},
+                        label style={font=\scriptsize},
+                        ymajorgrids=true,
+                        grid style={gray!20},
+                        axis lines=left,
+                        scaled y ticks=false,
+                        clip=false
+                    ]
+                    \addplot[ybar, bar width=13pt, fill=rwAmber, draw=rwAmber,
+                        nodes near coords, point meta=y,
+                        nodes near coords style={font=\tiny, anchor=south}]
+                    coordinates {(1,1036) (2,1988) (4,10132)};
+                    \node[font=\tiny, text=rwRed, align=center, anchor=south]
+                    at (axis cs:3,500) {3/3\\timeout};
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+
+    % \vfill
+    % \footnotesize
+    % 10 writers, 100 updates per writer; medians of 3 trials. Reader scans: RU 2,627; RC 1;
+    % RR timed out 3/3; Serializable 2. Writer time (ms): RU 1,036; RC 1,988; RR timed out 3/3;
+    % Serializable 10,132.
+\end{frame}
+
+\begin{frame}{Task 1: Observed Anomalies and Writer Sweep}
+    \small
+    10 writers, 100 queries per writer, 50{,}000 rows; medians of completed trials (3 trials per setting)
+
+    \vspace{0.35em}
+    {\centering
+        \footnotesize
+        \setlength{\tabcolsep}{5pt}
+        \renewcommand{\arraystretch}{1.2}
+        \begin{tabular}{@{}l c r r r r@{}}
+            \toprule
+            \textbf{Isolation level} & \textbf{C / T} & \textbf{Reader scans} & \textbf{Writer (ms)} & \textbf{Dirty reads} & \textbf{Non-repeatable} \\
+            \midrule
+            Read uncommitted         & 3 / 0          & 2{,}627               & 1{,}036              & 2{,}607{,}667        & 471                     \\
+            Read committed           & 3 / 0          & 1                     & 1{,}988              & 0                    & 47                      \\
+            Repeatable read          & 0 / 3          & ---                   & ---                  & ---                  & ---                     \\
+            Serializable             & 3 / 0          & 2                     & 10{,}132             & 0                    & 0                       \\
+            \bottomrule
+        \end{tabular}\par}
+
+    \vspace{0.5em}
     \begin{itemize}
-        \item blabla
+        \setlength{\itemsep}{2pt}
+        \item \texttt{num\_tasks=1} with \texttt{isolation=REPEATABLE\_READ} (\texttt{queries\_per\_task=100}, 50{,}000 rows) timed out in all 3 trials due to deadlocks
     \end{itemize}
+
+    \vfill
+    \footnotesize
+    \textbf{C / T} = completed / timed-out trials
 \end{frame}
 
 \section{Task 2}
 
-\begin{frame}{Deadlock avoidance strategy}
+\begin{frame}{Task 2: Timestamp-based Deadlock Avoidance}
     \begin{itemize}
-        \item Favor old transactions
-        \item Favor younger transactions
+        \item \textbf{Favor older (wound-wait):} an older requester aborts a younger conflicting lock holder; otherwise, it waits
+        \item \textbf{Favor younger:} a younger requester aborts an older conflicting holder; otherwise, it waits
+        \item Both variants impose a total order on transactions, preventing cycles in the wait-for graph
+        \item Abort requests use an atomic flag; the victim checks it, and aborts itself if set
+        \item Rollback restores before-images for changed rows and releases held locks afterwards
+        \item \texttt{lockMonitor} serializes lock state, commit flag, and lock release
     \end{itemize}
+\end{frame}
+
+\begin{frame}{Task 2: Performance comparison}
+    \small
+    \centering
+    10 writers, 50{,}000 rows; 3 trials per setting; Medians use completed trials
+
+    \vspace{0.2em}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.49\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[
+                        width=\linewidth,
+                        height=4.5cm,
+                        title={Writer elapsed time},
+                        title style={font=\small\bfseries},
+                        ylabel={Milliseconds},
+                        xlabel={Queries per writer},
+                        xmin=5,
+                        xmax=105,
+                        ymin=0,
+                        ymax=5000,
+                        xtick={10,50,100},
+                        ytick={0,1000,2000,3000,4000,5000},
+                        tick label style={font=\scriptsize},
+                        label style={font=\scriptsize},
+                        ymajorgrids=true,
+                        grid style={gray!20},
+                        axis lines=left,
+                        legend style={font=\tiny, at={(1.2,-0.25)}, anchor=north,fill=none,
+                                legend columns=2, draw=none},
+                        clip=false
+                    ]
+                    \addplot[blue!75!black, mark=*, thick, nodes near coords,
+                        nodes near coords style={font=\tiny, anchor=south, yshift=2pt}]
+                    coordinates {(10,2487) (50,2866) (100,4154)};
+                    \addlegendentry{Wound-wait}
+                    \addplot[rwAmber, mark=square*, thick, nodes near coords,
+                        nodes near coords style={font=\tiny, anchor=north, yshift=-2pt}]
+                    coordinates {(10,306) (50,579) (100,3175)};
+                    \addlegendentry{Favor younger}
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+        \begin{column}{0.49\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[
+                        width=\linewidth,
+                        height=4.5cm,
+                        title={Abort requests (median, log scale)},
+                        title style={font=\small\bfseries},
+                        ylabel={Requests},
+                        xlabel={Queries per writer},
+                        xmode=linear,
+                        ymode=log,
+                        log basis y=10,
+                        xmin=5,
+                        xmax=105,
+                        ymin=0.8,
+                        ymax=300,
+                        xtick={10,50,100},
+                        ytick={1,10,100},
+                        tick label style={font=\scriptsize},
+                        label style={font=\scriptsize},
+                        ymajorgrids=true,
+                        grid style={gray!20},
+                        axis lines=left,
+                        legend style={font=\tiny, at={(0.5,-0.25)}, anchor=north,fill=none,
+                                legend columns=2, draw=none},
+                        clip=false
+                    ]
+                    \addplot[blue!75!black, mark=*, thick]
+                    coordinates {(10,114) (50,131) (100,172)};
+                    \addplot[rwAmber, mark=square*, thick]
+                    coordinates {(10,1) (50,2) (100,15)};
+
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+
+    % \vfill
+    % \footnotesize
+    Reader scan medians (Wound-Wait / Favor Younger): 2/1; deadlocks: 0
+    % Abort-request medians (Wound-Wait / Favor Younger):
+    % 10 = 114/1, 50 = 131/2, 100 = 172/15.
+    Task 1: Repeatable Read timed out 3/3 at 100 updates
 \end{frame}
 
 \section{Task 3}
 
-\begin{frame}{Atomic Lock-acquisition Phase}
+\begin{frame}{Task 3: Atomic Lock-Acquisition}
     \begin{itemize}
-        \item blabla
+        \item A writer tries to acquire all write-locks before changing any tuple
+        \item If any lock is unavailable, it releases the locks acquired in that attempt, waits, then retries
+        \item Implemented waits: fixed delay and exponential backoff with jitter; defaults are 10~ms initially, capped at 1000~ms
+        \item Prevents deadlocks (breaks hold-and-wait), though retries can still cause livelock/starvation and higher elapsed time
     \end{itemize}
+
+    \vspace{0.6em}
+    \centering
+    \resizebox{0.92\linewidth}{!}{%
+        \begin{tabular}{lrrr}
+            \toprule
+            Queries per writer & Task 2: Favor younger (ms) & Atomic fixed delay (ms) & Atomic backoff (ms) \\
+            \midrule
+            10                 & 306                        & 120                     & 136                 \\
+            50                 & 579                        & 1{,}122                 & 49{,}286.5          \\
+            100                & 3{,}175                    & 3{,}732                 & ---                 \\
+            \bottomrule
+        \end{tabular}%
+    }
+    \vfill
+    \footnotesize
+    Medians of completed trials; backoff completed 2/3 trials at 50 queries and 0/3 at 100;
+    all other\\[-4pt]settings completed 3/3
+\end{frame}
+
+\begin{frame}{Task 3: Runtime comparison}
+    \small
+    Writer elapsed time in milliseconds;
+    Task 2 baseline is favor younger; missing points correspond to 0/3 completed trials
+
+    \vspace{0.35em}
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+                width=0.9\linewidth,
+                height=4.5cm,
+                ylabel={Median writer time (ms, log scale)},
+                xlabel={Queries per writer},
+                xmode=linear,
+                ymode=log,
+                log basis y=10,
+                xmin=5,
+                xmax=105,
+                ymin=100,
+                ymax=100000,
+                xtick={10,50,100},
+                ytick={100,1000,10000,100000},
+                tick label style={font=\scriptsize},
+                label style={font=\scriptsize},
+                ymajorgrids=true,
+                grid style={gray!20},
+                axis lines=left,
+                legend style={font=\scriptsize, at={(0.5,-0.4)}, anchor=north,fill=none,
+                        legend columns=3, draw=none},
+                clip=false
+            ]
+            \addplot[blue!75!black, mark=*, thick]
+            coordinates {(10,306) (50,579) (100,3175)};
+            \addlegendentry{Task 2: Favor younger}
+            \addplot[rwGreen!80!black, mark=square*, thick]
+            coordinates {(10,120) (50,1122) (100,3732)};
+            \addlegendentry{Task 3: Fixed delay}
+            \addplot[rwAmber, mark=triangle*, thick]
+            coordinates {(10,136) (50,49286.5)};
+            \addlegendentry{Task 3: Exponential backoff}
+        \end{axis}
+    \end{tikzpicture}
+
+    % \vfill
+    % \footnotesize
+    % Backoff at 50 queries: 1/3 timed out; completed times were 524 and 98{,}049~ms
+    % (median 49{,}286.5~ms). At 100 queries, 3/3 timed out; no median is available
 \end{frame}
 
 \section{Task 4}
 
+\begin{frame}{Task 4: Resolving Deadlocks}
+    \small
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.58\textwidth}
+            \begin{itemize}
+                \setlength{\itemsep}{5pt}
+                \item A directed, uni-directional edge $A \rightarrow B$ between transactions $A$ and $B$ indicates that $A$ is waiting for a lock held by $B$
+                \item A cycle in the wait-for graph indicates a deadlock; the transactions involved cannot proceed
+                \item Roll back one participant and release its locks; the others can continue, and the victim can retry
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \centering
+            \tiny
+            \vspace{2.5em}
+            \begin{tikzpicture}[
+                    transaction/.style={draw=rwSlate!75, rounded corners=3pt,
+                            fill=rwSlateBg, minimum width=1.9cm, minimum height=0.72cm,
+                            align=center, font=\small\bfseries, text=rwSlate},
+                    >=Stealth
+                ]
+                \node[transaction] (a) at (0.8,1.35) {Transaction A};
+                \node[transaction] (b) at (5.0,1.35) {Transaction B};
+                \draw[->, draw=rwRed, line width=1pt]
+                (a.north east) to[bend left=25]
+                node[midway, above, font=\scriptsize, text=rwRed] {waits} (b.north west);
+                \draw[->, draw=rwRed, line width=1pt]
+                (b.south west) to[bend left=25]
+                node[midway, below, font=\scriptsize, text=rwRed] {waits} (a.south east);
+                \node[font=\small\bfseries, text=rwRed] at (2.9,0.12) {Cycle = deadlock};
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
 
-\begin{frame}{Deadlock resolution}
+    \vfill
     \begin{itemize}
-        \item blabla
+        \item \textbf{Who and when to run cycle detection:} After a lock wait timeout (e.g., 5000~ms), the waiting thread acquires the lock monitor and runs DFS for a cycle back to itself
+        \item \textbf{Choosing a victim:}
+              Prefer a transaction with fewer prior rollbacks; if tied, choose the younger one; victim retries after a fixed or exponential backoff delay (similar to Task 3)
+        \item Reduces repeated victimization, but is a heuristic; does not guarantee starvation-freedom
     \end{itemize}
 \end{frame}
 
+\begin{frame}[standout]
+    \centering
+    \Huge
+    Live demo!
+\end{frame}
+
+\begin{frame}{Task 4: Runtime and Deadlock Scaling}
+    \small
+    10 writers, 50{,}000 rows; medians of completed trials (incomplete counts shown in parentheses)
+
+    \vspace{0.25em}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.49\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[
+                        width=\linewidth,
+                        height=4.4cm,
+                        title={Writer elapsed time (median)},
+                        title style={font=\small\bfseries},
+                        ylabel={Milliseconds},
+                        xlabel={Queries per writer},
+                        xmin=0,
+                        xmax=118,
+                        ymin=0,
+                        ymax=11500,
+                        xtick={10,50,100},
+                        ytick={0,2000,4000,6000,8000,10000},
+                        scaled y ticks=false,
+                        tick label style={font=\scriptsize},
+                        label style={font=\scriptsize},
+                        ymajorgrids=true,
+                        grid style={gray!20},
+                        axis lines=left,
+                        legend columns=2,
+                        legend to name=t4perflegend,
+                        legend style={font=\scriptsize, draw=none,fill=none, column sep=1em},
+                        clip=false
+                    ]
+                    \addplot[rwGreen!80!black, mark=square*, thick]
+                    coordinates {(10,703) (50,8745) (100,4467)};
+                    \addlegendentry{Fixed delay}
+                    \addplot[rwAmber, mark=triangle*, thick]
+                    coordinates {(10,887) (50,3009) (100,9336)};
+                    \addlegendentry{Exponential backoff}
+
+                    \node[font=\tiny, text=rwGreen!80!black, anchor=west]
+                    at (axis cs:10,703) {\hspace{3pt}703};
+                    \node[font=\tiny, text=rwAmber, anchor=south, yshift=3pt]
+                    at (axis cs:10,887) {887};
+                    \node[font=\tiny, text=rwGreen!80!black, anchor=south, yshift=3pt]
+                    at (axis cs:50,8745) {8{,}745 (2/3)};
+                    \node[font=\tiny, text=rwAmber, anchor=north, yshift=-3pt]
+                    at (axis cs:50,3009) {3{,}009};
+                    \node[font=\tiny, text=rwGreen!80!black, anchor=north, yshift=-3pt]
+                    at (axis cs:100,4467) {4{,}467 (1/3)};
+                    \node[font=\tiny, text=rwAmber, anchor=south, yshift=3pt]
+                    at (axis cs:100,9336) {9{,}336};
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+        \begin{column}{0.49\textwidth}
+            \centering
+            \begin{tikzpicture}
+                \begin{axis}[
+                        width=\linewidth,
+                        height=4.4cm,
+                        title={Deadlocks detected (median, log)},
+                        title style={font=\small\bfseries},
+                        ylabel={Deadlocks (= aborts)},
+                        xlabel={Queries per writer},
+                        ymode=log,
+                        log basis y=10,
+                        xmin=0,
+                        xmax=118,
+                        ymin=5,
+                        ymax=500,
+                        xtick={10,50,100},
+                        ytick={10,100},
+                        yticklabels={10,100},
+                        tick label style={font=\scriptsize},
+                        label style={font=\scriptsize},
+                        ymajorgrids=true,
+                        grid style={gray!20},
+                        axis lines=left,
+                        clip=false
+                    ]
+                    \addplot[rwGreen!80!black, mark=square*, thick]
+                    coordinates {(10,10) (50,170.5) (100,9)};
+                    \addplot[rwAmber, mark=triangle*, thick]
+                    coordinates {(10,13) (50,29) (100,36)};
+
+                    \node[font=\tiny, text=rwGreen!80!black, anchor=north, yshift=-3pt]
+                    at (axis cs:10,10) {10};
+                    \node[font=\tiny, text=rwAmber, anchor=south, yshift=3pt]
+                    at (axis cs:10,13) {13};
+                    \node[font=\tiny, text=rwGreen!80!black, anchor=south, yshift=3pt]
+                    at (axis cs:50,170.5) {170.5 (2/3)};
+                    \node[font=\tiny, text=rwAmber, anchor=north, yshift=-3pt]
+                    at (axis cs:50,29) {29};
+                    \node[font=\tiny, text=rwGreen!80!black, anchor=north, yshift=-3pt]
+                    at (axis cs:110,23.6) {9 (1/3)};
+                    \node[font=\tiny, text=rwAmber, anchor=south, yshift=3pt]
+                    at (axis cs:100,36) {36};
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+
+    \begin{center}
+        \vspace{-0.4em}
+        \pgfplotslegendfromname{t4perflegend}
+    \end{center}
+    % \vspace{-0.2em}
+    % \footnotesize
+    % Fixed delay completed 2/3 at 50 queries (2{,}531 and 14{,}959~ms; 24 and 317 deadlocks) and 1/3 at 100 queries; the apparent drop reflects survivor bias. All completed trials had 0 dirty and 0 non-repeatable reads.
+\end{frame}
+
+\begin{frame}{Task 4: Performance}
+    \small
+    \vspace{0.35em}
+    \footnotesize
+    10 writers, 50{,}000 rows; 3 trials per setting; Medians use completed trials
+    \vspace{0.35em}
+    \centering
+    \scriptsize
+    \setlength{\tabcolsep}{4pt}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{@{}r l r r r c@{}}
+        \toprule
+        Queries / writer & Wait strategy       & Reader scans & Writer time (ms) & Deadlocks & Completed / timeouts \\
+        \midrule
+        10               & Fixed delay         & 1            & 703              & 10        & 3 / 0                \\
+        10               & Exponential backoff & 2            & 887              & 13        & 3 / 0                \\
+        50               & Fixed delay         & 2            & 8745             & 170.5     & 2 / 1                \\
+        50               & Exponential backoff & 2            & 3009             & 29        & 3 / 0                \\
+        100              & Fixed delay         & 1            & 4467             & 9         & 1 / 2                \\
+        100              & Exponential backoff & 3            & 9336             & 36        & 3 / 0                \\
+        \bottomrule
+    \end{tabular}
+
+    \vfill
+    \footnotesize
+    % Completed trials reported no dirty or non-repeatable reads. 
+    Deadlock counts equal the number of aborts; timeouts were likely caused by livelock when using fixed delay
+    % exponential backoff reduces livelock
+\end{frame}
+
 \section{}
+
 \begin{frame}[standout]
     Questions?
 \end{frame}
 
-\begin{frame}{Appendix}
+\begin{frame}{Time Management}
+    \begin{itemize}
+        \item \textbf{Week 1-3:}  Task 1 (Getting familiar with the codebase)
+        \item \textbf{Week 4:}  Task 2,3,4 (Implementation and testing) \& Slides
+    \end{itemize}
+\end{frame}
 
+\begin{frame}{Task Distribution}
+    \begin{itemize}
+        \item \textbf{Thomas:} 1/5 - Task 1
+        \item \textbf{Manuel:} 3/5 - Task 2,3 \& Presentation Slides
+        \item \textbf{Michael:} 1/5 - Task 4
+    \end{itemize}
 \end{frame}
 
 \end{document}
