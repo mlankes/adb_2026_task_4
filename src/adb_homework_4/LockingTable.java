@@ -9,7 +9,9 @@ import java.util.Set;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * 
@@ -55,6 +57,12 @@ public class LockingTable {
 	 * Counts the number of finished tasks. Needs to be atomic, since multiple tasks may write to it concurrently..
 	 */
 	AtomicInteger tasksFinished;
+	private final AtomicInteger abortRequests = new AtomicInteger();
+	private final AtomicLong firstWriterStartNanos = new AtomicLong();
+	private volatile long writerElapsedMillis = -1;
+	private volatile int readerExecutions;
+	private volatile int dirtyReadObservations;
+	private volatile int nonRepeatableReadObservations;
 	public static final int NOT_MODIFIED = -1;
 	
 	/** Shall we start the reader task?*/
@@ -95,6 +103,7 @@ public class LockingTable {
 	public enum RetryStrategy { FIXED_DELAY, EXPONENTIAL_BACKOFF }
 	private static final long DEFAULT_RETRY_DELAY_MILLIS = 10;
 	private static final long DEFAULT_MAX_RETRY_DELAY_MILLIS = 1000;
+	static final long DEADLOCK_DETECTION_TIMEOUT_MILLIS = 5000;
 	private final long initialRetryDelayMillis;
 	private final long maxRetryDelayMillis;
 	static final String[] LOCK_LEVEL_NAMES = {"READ_UN_COMMITED", "READ_COMMITED", "REPEATABLE_READ", "SERIAL"};
@@ -218,7 +227,7 @@ public class LockingTable {
 			System.out.println("Not running writers");
 		}
 		//Execute tasks
-		int threads = deadlockPolicy == DeadlockPolicy.DETECT && runReader ? Math.max(2, numTasks) : numTasks;
+		int threads = runReader && runWriter ? numTasks + 1 : numTasks;
 		ThreadPoolExecutor executor =
 				(ThreadPoolExecutor) Executors.newFixedThreadPool(threads);
 
@@ -239,6 +248,11 @@ public class LockingTable {
 				e.printStackTrace();
 			}
 		}
+		if (reader != null) {
+			readerExecutions = reader.numExecutions;
+			dirtyReadObservations = reader.un_commited.size();
+			nonRepeatableReadObservations = reader.non_repeatable.size();
+		}
 		if (deadlockPolicy == DeadlockPolicy.DETECT) {
 			System.out.println("Writers finished " + tasksFinished.get() + "/" + numTasks);
 			System.out.println("Deadlocks resolved " + deadlocks);
@@ -246,6 +260,49 @@ public class LockingTable {
 				System.out.println("Full Reader runs " + reader.numExecutions);
 			}
 		}
+	}
+
+	void writerTaskStarted() {
+		firstWriterStartNanos.compareAndSet(0, System.nanoTime());
+	}
+
+	int writerTaskFinished() {
+		int finished = tasksFinished.incrementAndGet();
+		if (finished == numTasks) {
+			long started = firstWriterStartNanos.get();
+			if (started != 0) {
+				writerElapsedMillis = (System.nanoTime() - started) / 1_000_000;
+			}
+		}
+		return finished;
+	}
+
+	void abortRequested() {
+		abortRequests.incrementAndGet();
+	}
+
+	int deadlocksDetected() {
+		return deadlocks;
+	}
+
+	int abortRequestCount() {
+		return abortRequests.get();
+	}
+
+	long writerElapsedMillis() {
+		return writerElapsedMillis;
+	}
+
+	int readerExecutions() {
+		return readerExecutions;
+	}
+
+	int dirtyReadObservations() {
+		return dirtyReadObservations;
+	}
+
+	int nonRepeatableReadObservations() {
+		return nonRepeatableReadObservations;
 	}
 	
 	public static void main(String[] args){
@@ -327,14 +384,7 @@ public class LockingTable {
 	 * @param tid
 	 */
 	public void getReadLock(final int tid, Transaction t){
-		synchronized (lockMonitor) {
-			acquireRow(tid, t, false);
-			if (readLockOwners[tid] == null) {
-				readLockOwners[tid] = new ArrayList<>();
-			}
-			readLockOwners[tid].add(t);
-			t.readLockGranted(tid);
-		}
+		acquireRow(tid, t, false);
 	}
 	
 	/**
@@ -342,38 +392,92 @@ public class LockingTable {
 	 * @param tid
 	 */
 	public void getWriteLock(final int tid,  Transaction t){
-		synchronized (lockMonitor) {
-			acquireRow(tid, t, true);
-			writeLockOwners[tid] = t;
-			t.writeLockGranted(tid);
-		}
+		acquireRow(tid, t, true);
 	}
 
 	private void acquireRow(int tid, Transaction t, boolean write) {
 		boolean detect = deadlockPolicy == DeadlockPolicy.DETECT;
 		int permits = write ? numTasks : 1;
+		if (detect) {
+			acquireRowWithDetection(tid, t, write, permits);
+			return;
+		}
+
+		synchronized (lockMonitor) {
+			while (true) {
+				t.checkAbort();
+				if (rowLocks[tid].tryAcquire(permits)) {
+					registerRowLock(tid, t, write);
+					return;
+				}
+				abortConflictingTransactions(t, tid);
+				waitForLock(t, tid, write ? "write" : "read");
+			}
+		}
+	}
+
+	private void acquireRowWithDetection(int tid, Transaction t, boolean write, int permits) {
 		try {
 			while (true) {
 				t.checkAbort();
-				boolean queued = detect && !waiting.isEmpty() && !blockers(t, tid, write).isEmpty();
-				if (!queued && rowLocks[tid].tryAcquire(permits)) {
-					return;
-				}
-				if (detect) {
-					waiting.putIfAbsent(t, new LockRequest(tid, write));
-					if (resolveDeadlock(t)) {
-						continue;
+				synchronized (lockMonitor) {
+					t.checkAbort();
+					boolean queued = !waiting.isEmpty() && !blockers(t, tid, write).isEmpty();
+					if (!queued && rowLocks[tid].tryAcquire(permits)) {
+						waiting.remove(t);
+						registerRowLock(tid, t, write);
+						lockMonitor.notifyAll();
+						return;
 					}
-				} else {
-					abortConflictingTransactions(t, tid);
+					waiting.putIfAbsent(t, new LockRequest(tid, write));
 				}
-				waitForLock(t, tid, write ? "write" : "read");
+
+				boolean acquired;
+				try {
+					acquired = rowLocks[tid].tryAcquire(permits,
+							DEADLOCK_DETECTION_TIMEOUT_MILLIS, TimeUnit.MILLISECONDS);
+				} catch (InterruptedException e) {
+					Thread.currentThread().interrupt();
+					throw new Transaction.TransactionAbortedException();
+				}
+
+				synchronized (lockMonitor) {
+					if (acquired) {
+						if (t.isAbortRequested()) {
+							rowLocks[tid].release(permits);
+							waiting.remove(t);
+							lockMonitor.notifyAll();
+							t.checkAbort();
+						}
+						waiting.remove(t);
+						registerRowLock(tid, t, write);
+						lockMonitor.notifyAll();
+						return;
+					}
+					t.checkAbort();
+					resolveDeadlock(t);
+				}
 			}
 		} finally {
-			if (detect && waiting.remove(t) != null) {
-				lockMonitor.notifyAll();
+			synchronized (lockMonitor) {
+				if (waiting.remove(t) != null) {
+					lockMonitor.notifyAll();
+				}
 			}
 		}
+	}
+
+	private void registerRowLock(int tid, Transaction t, boolean write) {
+		if (write) {
+			writeLockOwners[tid] = t;
+			t.writeLockGranted(tid);
+			return;
+		}
+		if (readLockOwners[tid] == null) {
+			readLockOwners[tid] = new ArrayList<>();
+		}
+		readLockOwners[tid].add(t);
+		t.readLockGranted(tid);
 	}
 
 	private List<Transaction> blockers(Transaction t, int tid, boolean write) {
@@ -428,6 +532,7 @@ public class LockingTable {
 		}
 		if (victim.requestAbort()) {
 			victim.recordDeadlockAbort();
+			abortRequested();
 		}
 		waiting.remove(victim);
 		lockMonitor.notifyAll();
@@ -511,14 +616,20 @@ public class LockingTable {
 		Transaction writer = writeLockOwners[tid];
 		if (writer != null && isHigherPriority(requester, writer)) {
 			System.out.println(requester.toString()+" aborting "+writer.toString()+" for tuple "+tid);
-			aborted |= writer.requestAbort();
+			if (writer.requestAbort()) {
+				aborted = true;
+				abortRequested();
+			}
 		}
 		ArrayList<Transaction> readers = readLockOwners[tid];
 		if (readers != null) {
 			for (Transaction reader : readers) {
 				if (reader != requester && isHigherPriority(requester, reader)) {
 					System.out.println(requester.toString()+" aborting "+reader.toString()+" for tuple "+tid);
-					aborted |= reader.requestAbort();
+					if (reader.requestAbort()) {
+						aborted = true;
+						abortRequested();
+					}
 				}
 			}
 		}
